@@ -1,0 +1,136 @@
+package com.example.wry01.demostu.controller;
+
+import com.example.wry01.demostu.Repository.MajorRepository;
+import com.example.wry01.demostu.Repository.CourseRepository;
+import com.example.wry01.demostu.model.MajorPOJO;
+import com.example.wry01.demostu.model.CoursePOJO;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/api")
+public class MajorController {
+
+    private static final Logger logger = LogManager.getLogger(MajorController.class);
+
+    private final MajorRepository majorRepository;
+    private final CourseRepository courseRepository;
+
+    public MajorController(MajorRepository majorRepository, CourseRepository courseRepository) {
+        this.majorRepository = majorRepository;
+        this.courseRepository = courseRepository;
+    }
+
+    @GetMapping("/majors")
+    public ResponseEntity<?> listMajors() {
+        return ResponseEntity.ok(majorRepository.findAllWithStats());
+    }
+
+    @GetMapping("/major/{id}/courses")
+    public ResponseEntity<?> listCourses(@PathVariable String id) {
+        List<CoursePOJO> courses = courseRepository.findByMajorId(id);
+        logger.info("listCourses for majorId={} -> count={}", id, courses == null ? 0 : courses.size());
+        if (courses != null && !courses.isEmpty()) {
+            // 打印示例行，包含 courseId / name / type / status，方便排查是否为 null / 空字符串 / 非预期值
+            String sample = courses.stream()
+                    .map(c -> String.format("%s|%s|%s|%s", c.getCourseId(), c.getCourseName(), c.getCourseType(), c.getStatus()))
+                    .limit(5)
+                    .collect(Collectors.joining(" ; "));
+            logger.info("sample courses: {}", sample);
+        }
+        return ResponseEntity.ok(courses);
+    }
+
+
+    // ===============================
+    // 新增专业
+    // POST /api/major
+    // ===============================
+    @PostMapping("/major")
+    public ResponseEntity<?> addMajor(@RequestBody MajorPOJO major) {
+
+        if (major.getMajorName() == null || major.getMajorName().isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "专业名称不能为空"));
+        }
+
+        if (major.getMajorCode() == null || major.getMajorCode().isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "专业代码不能为空"));
+        }
+
+        boolean success = majorRepository.insert(major);
+
+        if (success) {
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(Map.of("message", "专业添加成功"));
+        }
+
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(Map.of("message", "专业添加失败"));
+    }
+
+    @DeleteMapping("/major/{id}")
+    public ResponseEntity<?> deleteMajor(@PathVariable String id) {
+        System.out.println("删除专业 ID = " + id); // 🔥调试用
+
+        boolean success = majorRepository.deleteById(id);
+
+        if (success) {
+            return ResponseEntity.ok(Map.of("message", "专业删除成功"));
+        }
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("message", "专业不存在"));
+    }
+
+    @PutMapping("/major/{id}")
+    public ResponseEntity<?> updateMajor(
+            @PathVariable String id,
+            @RequestBody MajorPOJO major
+    ) {
+        major.setMajorId(id);
+        boolean ok = majorRepository.update(major);
+        if (ok) {
+            return ResponseEntity.ok(Map.of("message", "专业修改成功"));
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "专业不存在"));
+        }
+    }
+
+    // ============== 课程相关接口 ==============
+    @PostMapping("/course")
+    public ResponseEntity<?> addCourse(@RequestBody CoursePOJO course) {
+        if (course.getMajorId() == null || course.getMajorId().isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "所属专业不能为空"));
+        }
+        if (course.getCourseName() == null || course.getCourseName().isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "课程名称不能为空"));
+        }
+
+        boolean ok = courseRepository.insert(course);
+        if (ok) {
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("message", "课程添加成功"));
+        }
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", "课程添加失败"));
+    }
+
+    @DeleteMapping("/course/{id}")
+    public ResponseEntity<?> deleteCourse(@PathVariable String id) {
+        boolean ok = courseRepository.deleteById(id);
+        if (ok) {
+            return ResponseEntity.ok(Map.of("message", "课程删除成功"));
+        }
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "课程不存在"));
+    }
+
+}
+
