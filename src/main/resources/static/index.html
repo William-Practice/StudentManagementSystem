@@ -4,13 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WL学生管理系统 - Web应用</title>
+    <title>WL Student Hub · 学生管理系统</title>
     <!-- 引入外部资源（图标+样式） -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome - 优先使用本地，失败则使用CDN -->
     <link href="css/font-awesome.css" rel="stylesheet"
         onerror="this.onerror=null; this.href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'">
-    <link rel="icon" type="image/x-ico" href="./images/favicon.ico">
+    <link rel="icon" type="image/svg+xml" href="./images/wl-mark.svg">
     <!-- 引入 Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -79,9 +79,9 @@
             <div
                 class="absolute top-1/4 left-0 w-1 h-64 bg-gradient-to-b from-transparent via-indigo-400 to-transparent opacity-40 animate-pulse">
             </div>
-            <div class="absolute top-1/2 right-0 w-1 h-64 bg-gradient-to-b from-transparent via-purple-400 to-transparent opacity-40 animate-pulse"
+            <div class="absolute top-1/2 right-0 w-1 h-64 bg-gradient-to-b from-transparent via-cyan-400 to-transparent opacity-40 animate-pulse"
                 style="animation-delay: 1s;"></div>
-            <div class="absolute bottom-1/4 left-1/4 w-64 h-1 bg-gradient-to-r from-transparent via-pink-400 to-transparent opacity-40 animate-pulse"
+            <div class="absolute bottom-1/4 left-1/4 w-64 h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent opacity-40 animate-pulse"
                 style="animation-delay: 2s;"></div>
         </div>
     </div>
@@ -102,19 +102,19 @@
                     <!-- Logo设计 - 霓虹效果 -->
                     <div class="relative logo-float">
                         <!-- 外发光层 1 -->
-                        <div class="absolute inset-0 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500
+                        <div class="absolute inset-0 bg-gradient-to-r from-teal-500 via-cyan-500 to-sky-500
                     rounded-xl blur-lg opacity-70 animate-pulse-slow" style="filter: blur(12px);"></div>
 
                         <!-- 外发光层 2 -->
-                        <div class="absolute inset-0 bg-gradient-to-r from-cyan-400 via-indigo-500 to-purple-500
+                        <div class="absolute inset-0 bg-gradient-to-r from-teal-300 via-cyan-400 to-sky-400
                     rounded-xl blur-md opacity-50 animate-pulse-slow"
                             style="animation-delay: 0.5s; filter: blur(8px);"></div>
 
                         <!-- 主体 -->
-                        <div class="relative bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500
+                        <div class="relative bg-gradient-to-br from-teal-600 via-cyan-600 to-sky-600
                     p-3 rounded-xl shadow-2xl" style="box-shadow:
-                0 8px 32px rgba(99,102,241,.6),
-                0 0 40px rgba(139,92,246,.4),
+                0 8px 32px rgba(13,148,136,.6),
+                0 0 40px rgba(8,145,178,.4),
                 inset 0 1px 0 rgba(255,255,255,.3),
                 inset 0 -1px 0 rgba(0,0,0,.2);">
 
@@ -148,7 +148,7 @@
                             WL学生管理系统
                         </span>
                         <p class="text-xs text-gray-300 hidden sm:block" style="text-shadow: 0 1px 4px rgba(0,0,0,.5);">
-                            WL Student Management System
+                            WL Student Hub · Management System
                         </p>
                     </div>
                 </div>
@@ -159,7 +159,7 @@
                     <div class="flex items-center cursor-pointer group" onclick="toggleUserMenu()">
                         <div class="relative">
                             <div
-                                class="absolute inset-0 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full blur opacity-60 group-hover:opacity-80 transition-opacity">
+                                class="absolute inset-0 bg-gradient-to-r from-teal-500 to-cyan-500 rounded-full blur opacity-60 group-hover:opacity-90 transition-opacity">
                             </div>
                             <div class="relative rounded-full p-0.5 bg-gradient-to-br from-gray-300 to-gray-500 shadow-lg"
                                 style="box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);">
@@ -173,16 +173,16 @@
                     <div id="userMenu"
                         class="absolute right-0 mt-3 w-56 glass-effect rounded-xl shadow-2xl py-2 hidden animate-scale-in border border-gray-100">
                         <a href="#profile"
-                            class="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-purple-50 hover:to-indigo-50 hover:text-purple-600 transition-all group">
+                            class="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-teal-50 hover:to-teal-50 hover:text-teal-600 transition-all group">
                             <i
                                 class="fa fa-user mr-3 text-purple-500 group-hover:scale-110 transition-transform"></i>个人信息
                         </a>
                         <a href="#settings"
-                            class="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-purple-50 hover:to-indigo-50 hover:text-purple-600 transition-all group">
+                            class="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-teal-50 hover:to-teal-50 hover:text-teal-600 transition-all group">
                             <i class="fa fa-cog mr-3 text-purple-500 group-hover:scale-110 transition-transform"></i>设置
                         </a>
                         <a href="#help"
-                            class="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-purple-50 hover:to-indigo-50 hover:text-purple-600 transition-all group">
+                            class="block px-4 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-teal-50 hover:to-teal-50 hover:text-teal-600 transition-all group">
                             <i
                                 class="fa fa-question-circle mr-3 text-purple-500 group-hover:scale-110 transition-transform"></i>帮助中心
                         </a>
@@ -209,7 +209,7 @@
                     <a href="#dashboard" onclick="showSection('dashboard', event); return false;"
                         class="nav-item active flex items-center space-x-3 px-4 py-3 rounded-xl transition-all group">
                         <div
-                            class="bg-gradient-to-r from-purple-500 to-indigo-500 p-2 rounded-lg group-hover:scale-110 transition-transform">
+                            class="bg-gradient-to-r from-teal-500 to-teal-500 p-2 rounded-lg group-hover:scale-110 transition-transform">
                             <i class="fa fa-home text-white text-sm"></i>
                         </div>
                         <div>
@@ -271,7 +271,7 @@
             <!-- 1. 仪表板概览 -->
             <section id="dashboard-section" class="section-content animate-fade-in">
                 <div
-                    class="relative bg-gradient-to-br from-purple-600 via-indigo-600 to-pink-500 rounded-3xl p-8 text-white card-shadow overflow-hidden transform transition-all duration-500 hover:scale-[1.01]">
+                    class="relative bg-gradient-to-br from-cyan-600 via-teal-600 to-sky-500 rounded-3xl p-8 text-white card-shadow overflow-hidden transform transition-all duration-500 hover:scale-[1.01]">
                     <!-- 背景装饰元素 -->
                     <div
                         class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-32 translate-x-32 blur-3xl">
@@ -307,7 +307,7 @@
                                     <h1 class="text-4xl lg:text-5xl font-bold mb-3 leading-tight" id="stu_name">
                                         欢迎回来，<br>
                                         <span
-                                            class="bg-gradient-to-r from-white via-yellow-100 to-pink-100 bg-clip-text text-transparent">学生名字</span>
+                                            class="bg-gradient-to-r from-white via-cyan-100 to-sky-100 bg-clip-text text-transparent">学生名字</span>
                                     </h1>
                                     <p class="text-white/90 text-lg flex items-center mt-4">
                                         <i class="fa fa-calendar mr-3 text-yellow-200 text-xl"></i>
@@ -367,7 +367,7 @@
                                 <span class="font-bold">78%</span>
                             </div>
                             <div class="w-full bg-white/20 rounded-full h-3 overflow-hidden">
-                                <div class="bg-gradient-to-r from-yellow-200 via-pink-200 to-purple-200 h-3 rounded-full transition-all duration-1000 ease-out relative overflow-hidden"
+                                <div class="bg-gradient-to-r from-teal-200 via-cyan-200 to-sky-200 h-3 rounded-full transition-all duration-1000 ease-out relative overflow-hidden"
                                     style="width: 78%">
                                     <div class="absolute inset-0 bg-white/30 animate-pulse"></div>
                                 </div>
@@ -410,7 +410,7 @@
                     <div
                         class="glass-effect rounded-2xl p-4 card-shadow border border-white/50 hover:scale-105 transition-transform">
                         <div class="flex items-center justify-between mb-2">
-                            <div class="bg-gradient-to-r from-purple-500 to-pink-500 p-2 rounded-xl">
+                            <div class="bg-gradient-to-r from-teal-500 to-sky-500 p-2 rounded-xl">
                                 <i class="fa fa-male text-white text-lg"></i>
                             </div>
                             <span class="text-2xl font-bold text-gray-800">68</span>
@@ -421,7 +421,7 @@
                     <div
                         class="glass-effect rounded-2xl p-4 card-shadow border border-white/50 hover:scale-105 transition-transform">
                         <div class="flex items-center justify-between mb-2">
-                            <div class="bg-gradient-to-r from-pink-500 to-rose-500 p-2 rounded-xl">
+                            <div class="bg-gradient-to-r from-sky-500 to-rose-500 p-2 rounded-xl">
                                 <i class="fa fa-female text-white text-lg"></i>
                             </div>
                             <span class="text-2xl font-bold text-gray-800">60</span>
@@ -444,7 +444,7 @@
                         </div>
                         <button onclick="searchStudents()"
                             class="btn-primary text-white px-6 py-3 rounded-xl font-semibold flex items-center space-x-2 shadow-lg w-full md:w-auto"
-                            style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%) !important; color: white !important;">
+                            style="background: linear-gradient(135deg, #0d9488 0%, #0891b2 50%, #0284c7 100%) !important; color: white !important;">
                             <i class="fa fa-search"></i>
                             <span>查询</span>
                         </button>
@@ -460,7 +460,7 @@
                 <div class="glass-effect rounded-3xl p-6 card-shadow border border-white/50 animate-slide-up">
                     <div class="flex justify-between items-center mb-6">
                         <div class="flex items-center space-x-3">
-                            <div class="bg-gradient-to-r from-purple-500 to-indigo-500 p-3 rounded-xl shadow-lg">
+                            <div class="bg-gradient-to-r from-teal-500 to-teal-500 p-3 rounded-xl shadow-lg">
                                 <i class="fa fa-users text-white text-xl"></i>
                             </div>
                             <div>
@@ -470,7 +470,7 @@
                         </div>
                         <button id="addStudentBtn"
                             class="btn-primary text-white px-6 py-3 rounded-xl font-semibold flex items-center space-x-2 shadow-lg"
-                            style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%) !important; color: white !important;">
+                            style="background: linear-gradient(135deg, #0d9488 0%, #0891b2 50%, #0284c7 100%) !important; color: white !important;">
                             <i class="fa fa-plus"></i>
                             <span>添加学生</span>
                         </button>
@@ -478,7 +478,7 @@
 
                     <!-- 学生列表表头 -->
                     <div
-                        class="grid grid-cols-12 text-sm font-semibold text-gray-600 pb-4 border-b-2 border-gray-200 mb-4 bg-gradient-to-r from-purple-50 to-indigo-50 -mx-6 px-6 py-3 rounded-t-3xl">
+                        class="grid grid-cols-12 text-sm font-semibold text-gray-600 pb-4 border-b-2 border-gray-200 mb-4 bg-gradient-to-r from-teal-50 to-teal-50 -mx-6 px-6 py-3 rounded-t-3xl">
                         <div class="col-span-2 flex items-center">
                             <i class="fa fa-id-card mr-2 text-purple-500"></i>学生ID
                         </div>
@@ -532,7 +532,7 @@
                     <div
                         class="glass-effect rounded-2xl p-4 card-shadow border border-white/50 hover:scale-105 transition-transform">
                         <div class="flex items-center justify-between mb-2">
-                            <div class="bg-gradient-to-r from-blue-500 to-indigo-500 p-2 rounded-xl">
+                            <div class="bg-gradient-to-r from-blue-500 to-teal-500 p-2 rounded-xl">
                                 <i class="fa fa-trophy text-white text-lg"></i>
                             </div>
                             <span class="text-2xl font-bold text-gray-800">3.7</span>
@@ -543,7 +543,7 @@
                     <div
                         class="glass-effect rounded-2xl p-4 card-shadow border border-white/50 hover:scale-105 transition-transform">
                         <div class="flex items-center justify-between mb-2">
-                            <div class="bg-gradient-to-r from-purple-500 to-pink-500 p-2 rounded-xl">
+                            <div class="bg-gradient-to-r from-teal-500 to-sky-500 p-2 rounded-xl">
                                 <i class="fa fa-check-circle text-white text-lg"></i>
                             </div>
                             <span class="text-2xl font-bold text-gray-800">92%</span>
@@ -566,7 +566,7 @@
                         </div>
                         <button onclick="searchGrades()"
                             class="btn-primary text-white px-6 py-3 rounded-xl font-semibold flex items-center space-x-2 shadow-lg w-full md:w-auto"
-                            style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%) !important; color: white !important;">
+                            style="background: linear-gradient(135deg, #0d9488 0%, #0891b2 50%, #0284c7 100%) !important; color: white !important;">
                             <i class="fa fa-search"></i>
                             <span>查询</span>
                         </button>
@@ -582,7 +582,7 @@
                 <div class="glass-effect rounded-3xl p-6 card-shadow border border-white/50 animate-slide-up">
                     <div class="flex justify-between items-center mb-6">
                         <div class="flex items-center space-x-3">
-                            <div class="bg-gradient-to-r from-indigo-500 to-purple-500 p-3 rounded-xl shadow-lg">
+                            <div class="bg-gradient-to-r from-teal-500 to-cyan-500 p-3 rounded-xl shadow-lg">
                                 <i class="fa fa-graduation-cap text-white text-xl"></i>
                             </div>
                             <div>
@@ -592,7 +592,7 @@
                         </div>
                         <button id="addGradeBtn"
                             class="btn-primary text-white px-6 py-3 rounded-xl font-semibold flex items-center space-x-2 shadow-lg"
-                            style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%) !important; color: white !important;">
+                            style="background: linear-gradient(135deg, #0d9488 0%, #0891b2 50%, #0284c7 100%) !important; color: white !important;">
                             <i class="fa fa-plus"></i>
                             <span>添加成绩</span>
                         </button>
@@ -620,7 +620,7 @@
                         </div>
                         <button onclick="searchMajors()"
                             class="btn-primary text-white px-6 py-3 rounded-xl font-semibold flex items-center space-x-2 shadow-lg w-full md:w-auto"
-                            style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%) !important; color: white !important;">
+                            style="background: linear-gradient(135deg, #0d9488 0%, #0891b2 50%, #0284c7 100%) !important; color: white !important;">
                             <i class="fa fa-search"></i>
                             <span>查询</span>
                         </button>
@@ -646,7 +646,7 @@
                         </div>
                         <button id="addMajorBtn"
                             class="btn-primary text-white px-6 py-3 rounded-xl font-semibold flex items-center space-x-2 shadow-lg"
-                            style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%) !important; color: white !important;">
+                            style="background: linear-gradient(135deg, #0d9488 0%, #0891b2 50%, #0284c7 100%) !important; color: white !important;">
                             <i class="fa fa-plus"></i>
                             <span>添加专业</span>
                         </button>
@@ -670,15 +670,15 @@
                     <div
                         class="glass-effect rounded-2xl p-4 card-shadow border border-white/50 hover:scale-105 transition-all duration-300 relative overflow-hidden group">
                         <div
-                            class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-indigo-500/20 to-purple-500/20 rounded-full blur-2xl -mr-16 -mt-16 group-hover:scale-150 transition-transform">
+                            class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-teal-500/20 to-cyan-500/20 rounded-full blur-2xl -mr-16 -mt-16 group-hover:scale-150 transition-transform">
                         </div>
                         <div class="relative z-10">
                             <div class="flex items-center justify-between mb-2">
-                                <div class="bg-gradient-to-r from-indigo-500 to-purple-500 p-2 rounded-xl shadow-lg">
+                                <div class="bg-gradient-to-r from-teal-500 to-cyan-500 p-2 rounded-xl shadow-lg">
                                     <i class="fa fa-chart-line text-white text-lg"></i>
                                 </div>
                                 <span
-                                    class="text-2xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">88.5</span>
+                                    class="text-2xl font-bold bg-gradient-to-r from-teal-600 to-cyan-600 bg-clip-text text-transparent">88.5</span>
                             </div>
                             <div class="text-gray-700 font-semibold text-sm mb-0.5">平均成绩</div>
                             <div class="text-xs text-gray-500 flex items-center">
@@ -712,11 +712,11 @@
                     <div
                         class="glass-effect rounded-2xl p-4 card-shadow border border-white/50 hover:scale-105 transition-all duration-300 relative overflow-hidden group">
                         <div
-                            class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-pink-500/20 to-rose-500/20 rounded-full blur-2xl -mr-16 -mt-16 group-hover:scale-150 transition-transform">
+                            class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-sky-500/20 to-rose-500/20 rounded-full blur-2xl -mr-16 -mt-16 group-hover:scale-150 transition-transform">
                         </div>
                         <div class="relative z-10">
                             <div class="flex items-center justify-between mb-2">
-                                <div class="bg-gradient-to-r from-pink-500 to-rose-500 p-2 rounded-xl shadow-lg">
+                                <div class="bg-gradient-to-r from-sky-500 to-rose-500 p-2 rounded-xl shadow-lg">
                                     <i class="fa fa-trophy text-white text-lg"></i>
                                 </div>
                                 <span
@@ -766,7 +766,7 @@
                                 <p class="text-sm text-gray-500 mt-1">Grade Trend Analysis</p>
                             </div>
                             <div
-                                class="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 p-3 rounded-xl shadow-lg">
+                                class="bg-gradient-to-r from-teal-500 via-cyan-500 to-sky-500 p-3 rounded-xl shadow-lg">
                                 <i class="fa fa-line-chart text-white text-xl"></i>
                             </div>
                         </div>
@@ -786,7 +786,7 @@
                                 </h3>
                                 <p class="text-sm text-gray-500 mt-1">Grade Distribution</p>
                             </div>
-                            <div class="bg-gradient-to-r from-purple-500 to-pink-500 p-3 rounded-xl shadow-lg">
+                            <div class="bg-gradient-to-r from-teal-500 to-sky-500 p-3 rounded-xl shadow-lg">
                                 <i class="fa fa-pie-chart text-white text-xl"></i>
                             </div>
                         </div>
@@ -849,7 +849,7 @@
             class="glass-effect rounded-3xl p-8 w-full max-w-md mx-4 card-shadow border border-white/50 animate-scale-in">
             <div class="flex justify-between items-center mb-6">
                 <div class="flex items-center space-x-3">
-                    <div class="bg-gradient-to-r from-purple-500 to-indigo-500 p-2 rounded-lg">
+                    <div class="bg-gradient-to-r from-teal-500 to-teal-500 p-2 rounded-lg">
                         <i class="fa fa-edit text-white"></i>
                     </div>
                     <h3 class="text-2xl font-bold gradient-text">修改分数</h3>
@@ -883,7 +883,7 @@
                         取消
                     </button>
                     <button type="submit" class="btn-primary px-6 py-3 text-white rounded-xl font-semibold"
-                        style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%) !important; color: white !important;">
+                        style="background: linear-gradient(135deg, #0d9488 0%, #0891b2 50%, #0284c7 100%) !important; color: white !important;">
                         <i class="fa fa-save mr-2"></i>保存
                     </button>
                 </div>
@@ -1078,7 +1078,7 @@
                         取消
                     </button>
                     <button type="submit" class="btn-secondary px-6 py-3 text-white rounded-xl font-semibold shadow-lg"
-                        style="background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 50%, #6366f1 100%) !important; color: white !important;">
+                        style="background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 50%, #0d9488 100%) !important; color: white !important;">
                         <i class="fa fa-save mr-2"></i>保存信息
                     </button>
                 </div>
@@ -1153,7 +1153,7 @@
             <div
                 class="flex justify-between items-center mb-6 sticky top-0 bg-white/80 backdrop-blur-lg py-4 -mx-8 px-8 border-b border-gray-200">
                 <div class="flex items-center space-x-3">
-                    <div class="bg-gradient-to-r from-indigo-500 to-purple-500 p-2 rounded-lg">
+                    <div class="bg-gradient-to-r from-teal-500 to-cyan-500 p-2 rounded-lg">
                         <i class="fa fa-edit text-white"></i>
                     </div>
                     <h2 class="text-2xl font-bold text-gray-800">编辑专业</h2>
@@ -1310,7 +1310,7 @@
             <div
                 class="flex justify-between items-center mb-6 sticky top-0 bg-white/80 backdrop-blur-lg py-4 -mx-8 px-8 border-b border-gray-200">
                 <div class="flex items-center space-x-3">
-                    <div class="bg-gradient-to-r from-indigo-500 to-purple-500 p-2 rounded-lg">
+                    <div class="bg-gradient-to-r from-teal-500 to-cyan-500 p-2 rounded-lg">
                         <i class="fa fa-user-edit text-white"></i>
                     </div>
                     <h3 class="text-2xl font-bold gradient-text">编辑学生</h3>
@@ -1670,7 +1670,7 @@
             <div
                 class="flex justify-between items-center mb-6 sticky top-0 bg-white/80 backdrop-blur-lg py-4 -mx-8 px-8 border-b border-gray-200">
                 <div class="flex items-center space-x-3">
-                    <div class="bg-gradient-to-r from-indigo-500 to-purple-500 p-2 rounded-lg">
+                    <div class="bg-gradient-to-r from-teal-500 to-cyan-500 p-2 rounded-lg">
                         <i class="fa fa-edit text-white"></i>
                     </div>
                     <h3 class="text-2xl font-bold gradient-text">编辑课程</h3>
@@ -1797,7 +1797,7 @@
                         if (el) {
                             el.innerHTML =
                                 '欢迎回来，<br>' +
-                                '<span class="bg-gradient-to-r from-white via-yellow-100 to-pink-100 bg-clip-text text-transparent">' +
+                                '<span class="bg-gradient-to-r from-white via-cyan-100 to-sky-100 bg-clip-text text-transparent">' +
                                 firstName +
                                 '</span>';
                         }
@@ -3233,7 +3233,7 @@
                     str += "<div class=\"glass-effect rounded-2xl p-5 card-shadow border border-white/50 mb-4 hover:scale-[1.01] transition-transform\">\n" +
                         "                <div class=\"flex items-center justify-between mb-4 pb-4 border-b-2 border-gray-200\">\n" +
                         "                    <div class=\"flex items-center space-x-4\">\n" +
-                        "                        <div class=\"bg-gradient-to-r from-indigo-500 to-purple-500 p-3 rounded-xl shadow-lg\">\n" +
+                        "                        <div class=\"bg-gradient-to-r from-teal-500 to-cyan-500 p-3 rounded-xl shadow-lg\">\n" +
                         "                            <i class=\"fa fa-user text-white text-xl\"></i>\n" +
                         "                        </div>\n" +
                         "                        <div>\n" +
@@ -3241,7 +3241,7 @@
                         "                            <p class=\"text-sm text-gray-500\">学号: " + student.studentId + " · 共 " + student.courses.length + " 门课程</p>\n" +
                         "                        </div>\n" +
                         "                    </div>\n" +
-                        "                    <div class=\"text-right bg-gradient-to-r from-indigo-50 to-purple-50 px-4 py-2 rounded-xl border border-indigo-200\">\n" +
+                        "                    <div class=\"text-right bg-gradient-to-r from-teal-50 to-cyan-50 px-4 py-2 rounded-xl border border-indigo-200\">\n" +
                         "                        <div class=\"text-2xl font-bold text-indigo-600\">" + avgScore + "</div>\n" +
                         "                        <div class=\"text-xs text-gray-500\">平均分</div>\n" +
                         "                    </div>\n" +
@@ -3249,7 +3249,7 @@
                         "                <div class=\"space-y-2\">\n";
 
                     // 课程表头
-                    str += "                    <div class=\"grid grid-cols-12 text-xs font-semibold text-gray-600 pb-2 mb-2 bg-gradient-to-r from-indigo-50 to-purple-50 -mx-5 px-5 py-2 rounded-lg\">\n" +
+                    str += "                    <div class=\"grid grid-cols-12 text-xs font-semibold text-gray-600 pb-2 mb-2 bg-gradient-to-r from-teal-50 to-cyan-50 -mx-5 px-5 py-2 rounded-lg\">\n" +
                         "                        <div class=\"col-span-4 flex items-center\"><i class=\"fa fa-book mr-2 text-indigo-500\"></i>课程名称</div>\n" +
                         "                        <div class=\"col-span-2 text-center\"><i class=\"fa fa-star mr-2 text-indigo-500\"></i>学分</div>\n" +
                         "                        <div class=\"col-span-2 text-center\"><i class=\"fa fa-trophy mr-2 text-indigo-500\"></i>成绩</div>\n" +

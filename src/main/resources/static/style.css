@@ -1,7 +1,7 @@
 /* Tailwind CSS 自定义样式 - 霓虹未来主题 */
 @layer base {
     body {
-        background: linear-gradient(135deg, #0f0c29 0%, #302b63 25%, #24243e 50%, #302b63 75%, #0f0c29 100%);
+        background: linear-gradient(135deg, #071f2b 0%, #0f3d4a 25%, #102a43 50%, #0f3d4a 75%, #071f2b 100%);
         background-size: 400% 400%;
         animation: gradient-shift 15s ease infinite;
         background-attachment: fixed;
@@ -16,9 +16,9 @@
         right: 0;
         bottom: 0;
         background: 
-            radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.3) 0%, transparent 50%),
-            radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.3) 0%, transparent 50%),
-            radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.2) 0%, transparent 50%);
+            radial-gradient(circle at 20% 30%, rgba(20, 184, 166, 0.25) 0%, transparent 50%),
+            radial-gradient(circle at 80% 70%, rgba(14, 165, 233, 0.25) 0%, transparent 50%),
+            radial-gradient(circle at 50% 50%, rgba(45, 212, 191, 0.16) 0%, transparent 50%);
         animation: pulse-glow 8s ease-in-out infinite;
         pointer-events: none;
         z-index: 0;
@@ -54,15 +54,15 @@
             0 0 0 1px rgba(255, 255, 255, 0.1);
     }
     .nav-header {
-        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 25%, #0f3460 50%, #16213e 75%, #1a1a2e 100%);
+        background: linear-gradient(135deg, #082f49 0%, #0f3d56 25%, #0e7490 50%, #0f3d56 75%, #082f49 100%);
         backdrop-filter: blur(30px) saturate(180%);
         -webkit-backdrop-filter: blur(30px) saturate(180%);
         box-shadow: 
             0 8px 32px rgba(0, 0, 0, 0.5),
-            0 4px 16px rgba(99, 102, 241, 0.3),
+            0 4px 16px rgba(20, 184, 166, 0.3),
             inset 0 1px 0 rgba(255, 255, 255, 0.15),
             inset 0 -1px 0 rgba(0, 0, 0, 0.3),
-            0 0 60px rgba(99, 102, 241, 0.2);
+            0 0 60px rgba(20, 184, 166, 0.2);
         position: relative;
         overflow: hidden;
         border-bottom: 2px solid rgba(99, 102, 241, 0.3);
@@ -74,7 +74,7 @@
         left: 0;
         right: 0;
         height: 50%;
-        background: linear-gradient(180deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.05) 100%);
+        background: linear-gradient(180deg, rgba(20, 184, 166, 0.1) 0%, rgba(14, 165, 233, 0.05) 100%);
         pointer-events: none;
         z-index: 0;
         animation: shimmer 3s ease-in-out infinite;
@@ -87,9 +87,9 @@
         right: 0;
         bottom: 0;
         background: 
-            radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.25) 0%, transparent 50%),
-            radial-gradient(circle at 80% 50%, rgba(139, 92, 246, 0.25) 0%, transparent 50%),
-            radial-gradient(circle at 50% 0%, rgba(236, 72, 153, 0.15) 0%, transparent 50%);
+            radial-gradient(circle at 20% 50%, rgba(20, 184, 166, 0.25) 0%, transparent 50%),
+            radial-gradient(circle at 80% 50%, rgba(14, 165, 233, 0.25) 0%, transparent 50%),
+            radial-gradient(circle at 50% 0%, rgba(45, 212, 191, 0.15) 0%, transparent 50%);
         pointer-events: none;
         z-index: 0;
         animation: pulse-glow 6s ease-in-out infinite;
@@ -116,7 +116,7 @@
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
     }
     .gradient-text {
-        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 25%, #ec4899 50%, #8b5cf6 75%, #6366f1 100%);
+        background: linear-gradient(135deg, #14b8a6 0%, #06b6d4 25%, #0ea5e9 50%, #06b6d4 75%, #14b8a6 100%);
         background-size: 200% 200%;
         animation: gradient-shift 3s ease infinite;
         -webkit-background-clip: text;
@@ -124,13 +124,13 @@
         background-clip: text;
     }
     .btn-primary {
-        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+        background: linear-gradient(135deg, #0f766e 0%, #0891b2 50%, #0284c7 100%);
         background-size: 200% 200%;
         animation: gradient-shift 3s ease infinite;
         transition: all 0.3s ease;
         box-shadow: 
-            0 4px 20px rgba(99, 102, 241, 0.5),
-            0 0 30px rgba(139, 92, 246, 0.3),
+            0 4px 20px rgba(13, 148, 136, 0.5),
+            0 0 30px rgba(8, 145, 178, 0.3),
             inset 0 1px 0 rgba(255, 255, 255, 0.2);
         position: relative;
         overflow: hidden;
@@ -151,34 +151,34 @@
     .btn-primary:hover {
         transform: translateY(-3px) scale(1.02);
         box-shadow: 
-            0 8px 30px rgba(99, 102, 241, 0.6),
-            0 0 40px rgba(139, 92, 246, 0.4),
+            0 8px 30px rgba(13, 148, 136, 0.6),
+            0 0 40px rgba(8, 145, 178, 0.4),
             inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
     .btn-secondary {
-        background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 50%, #6366f1 100%);
+        background: linear-gradient(135deg, #14b8a6 0%, #0891b2 50%, #2563eb 100%);
         background-size: 200% 200%;
         animation: gradient-shift 3s ease infinite;
         transition: all 0.3s ease;
         box-shadow: 
-            0 4px 20px rgba(6, 182, 212, 0.5),
-            0 0 30px rgba(59, 130, 246, 0.3),
+            0 4px 20px rgba(20, 184, 166, 0.5),
+            0 0 30px rgba(8, 145, 178, 0.3),
             inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
     .btn-secondary:hover {
         transform: translateY(-3px) scale(1.02);
         box-shadow: 
-            0 8px 30px rgba(6, 182, 212, 0.6),
-            0 0 40px rgba(59, 130, 246, 0.4),
+            0 8px 30px rgba(20, 184, 166, 0.6),
+            0 0 40px rgba(8, 145, 178, 0.4),
             inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
     .table-row-hover {
         transition: all 0.3s ease;
     }
     .table-row-hover:hover {
-        background: linear-gradient(90deg, rgba(99, 102, 241, 0.08) 0%, rgba(139, 92, 246, 0.08) 50%, rgba(236, 72, 153, 0.08) 100%);
+        background: linear-gradient(90deg, rgba(20, 184, 166, 0.08) 0%, rgba(14, 165, 233, 0.08) 50%, rgba(45, 212, 191, 0.08) 100%);
         transform: translateX(6px) scale(1.01);
-        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+        box-shadow: 0 4px 12px rgba(20, 184, 166, 0.15);
     }
     .stat-card {
         background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.08) 100%);
@@ -208,7 +208,7 @@
             0 0 0 3px rgba(99, 102, 241, 0.2), 
             0 4px 16px rgba(139, 92, 246, 0.2),
             0 0 20px rgba(236, 72, 153, 0.1);
-        border-color: #8b5cf6;
+        border-color: #0891b2;
     }
     .nav-item {
         background: transparent !important;
@@ -229,7 +229,7 @@
     }
     .nav-item:hover {
         background: linear-gradient(90deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.15) 50%, rgba(236, 72, 153, 0.15) 100%) !important;
-        color: #6366f1 !important;
+        color: #0d9488 !important;
         transform: translateX(6px) scale(1.02) !important;
         box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2) !important;
     }
@@ -238,8 +238,8 @@
     }
     .nav-item.active {
         background: linear-gradient(90deg, rgba(99, 102, 241, 0.25) 0%, rgba(139, 92, 246, 0.25) 50%, rgba(236, 72, 153, 0.25) 100%) !important;
-        color: #6366f1 !important;
-        border-left: 4px solid #8b5cf6 !important;
+        color: #0d9488 !important;
+        border-left: 4px solid #0891b2 !important;
         font-weight: 700 !important;
         box-shadow: 
             0 4px 16px rgba(99, 102, 241, 0.3),
@@ -277,4 +277,3 @@
         animation: logo-float 3s ease-in-out infinite;
     }
 }
-
