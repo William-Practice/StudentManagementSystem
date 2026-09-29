@@ -1,4 +1,4 @@
-/* Tailwind CSS 自定义样式 - 霓虹未来主题 */
+/* WL Student Hub 自定义样式 */
 @layer base {
     body {
         background: linear-gradient(135deg, #071f2b 0%, #0f3d4a 25%, #102a43 50%, #0f3d4a 75%, #071f2b 100%);
@@ -65,7 +65,7 @@
             0 0 60px rgba(20, 184, 166, 0.2);
         position: relative;
         overflow: hidden;
-        border-bottom: 2px solid rgba(99, 102, 241, 0.3);
+        border-bottom: 2px solid rgba(20, 184, 166, 0.3);
     }
     .nav-header::before {
         content: '';
@@ -193,8 +193,8 @@
         transform: translateY(-8px) scale(1.03);
         background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.15) 100%);
         box-shadow: 
-            0 16px 40px rgba(99, 102, 241, 0.2),
-            0 0 30px rgba(139, 92, 246, 0.15),
+            0 16px 40px rgba(20, 184, 166, 0.2),
+            0 0 30px rgba(14, 165, 233, 0.15),
             inset 0 1px 0 rgba(255, 255, 255, 0.4);
     }
     .modal-backdrop {
@@ -205,9 +205,9 @@
     }
     .input-focus:focus {
         box-shadow: 
-            0 0 0 3px rgba(99, 102, 241, 0.2), 
-            0 4px 16px rgba(139, 92, 246, 0.2),
-            0 0 20px rgba(236, 72, 153, 0.1);
+            0 0 0 3px rgba(20, 184, 166, 0.2),
+            0 4px 16px rgba(14, 165, 233, 0.2),
+            0 0 20px rgba(45, 212, 191, 0.1);
         border-color: #0891b2;
     }
     .nav-item {
@@ -223,26 +223,26 @@
         top: 0;
         bottom: 0;
         width: 0;
-        background: linear-gradient(90deg, rgba(99, 102, 241, 0.2) 0%, rgba(139, 92, 246, 0.2) 50%, rgba(236, 72, 153, 0.2) 100%);
+        background: linear-gradient(90deg, rgba(20, 184, 166, 0.2) 0%, rgba(14, 165, 233, 0.2) 50%, rgba(45, 212, 191, 0.2) 100%);
         transition: width 0.3s ease;
         border-radius: 0.75rem;
     }
     .nav-item:hover {
-        background: linear-gradient(90deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.15) 50%, rgba(236, 72, 153, 0.15) 100%) !important;
+        background: linear-gradient(90deg, rgba(20, 184, 166, 0.15) 0%, rgba(14, 165, 233, 0.15) 50%, rgba(45, 212, 191, 0.15) 100%) !important;
         color: #0d9488 !important;
         transform: translateX(6px) scale(1.02) !important;
-        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2) !important;
+        box-shadow: 0 4px 12px rgba(20, 184, 166, 0.2) !important;
     }
     .nav-item:hover::before {
         width: 100%;
     }
     .nav-item.active {
-        background: linear-gradient(90deg, rgba(99, 102, 241, 0.25) 0%, rgba(139, 92, 246, 0.25) 50%, rgba(236, 72, 153, 0.25) 100%) !important;
+        background: linear-gradient(90deg, rgba(20, 184, 166, 0.25) 0%, rgba(14, 165, 233, 0.25) 50%, rgba(45, 212, 191, 0.25) 100%) !important;
         color: #0d9488 !important;
         border-left: 4px solid #0891b2 !important;
         font-weight: 700 !important;
         box-shadow: 
-            0 4px 16px rgba(99, 102, 241, 0.3),
+            0 4px 16px rgba(20, 184, 166, 0.3),
             inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
     }
     .nav-item.active::before {

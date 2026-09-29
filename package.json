@@ -4,6 +4,8 @@
   "description": "demostudentmanage",
   "main": "index.js",
   "scripts": {
+    "build:css": "tailwindcss -i ./src/main/resources/static/css/input.css -o ./src/main/resources/static/css/app.css --minify",
+    "build:frontend": "npm run build:css",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "William Wu Ruiyang",
@@ -11,6 +13,6 @@
   "devDependencies": {
     "autoprefixer": "^10.4.22",
     "postcss": "^8.5.6",
-    "tailwindcss": "^4.1.17"
+    "tailwindcss": "^3.4.17"
   }
 }
