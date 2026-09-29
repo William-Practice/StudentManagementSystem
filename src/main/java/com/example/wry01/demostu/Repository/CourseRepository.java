@@ -20,7 +20,7 @@ public class CourseRepository {
     public List<CoursePOJO> findByMajorId(String majorId) {
         // 兼容不同数据库/列命名（camelCase / snake_case 等），先以 map 方式读取再做容错映射
         String sql = """
-            SELECT courseId, majorId, courseName, courseCode, credit, `hour`, status, courseType, createTime
+            SELECT courseId, majorId, courseName, courseCode, credit, `hour`, status, courseType, courseNature, semester, createTime
             FROM course
             WHERE majorId = ?
             ORDER BY createTime DESC
@@ -52,6 +52,8 @@ public class CourseRepository {
             }
             String status = getFirstString(row, "status", "course_status", "status_code");
             String courseType = getFirstString(row, "courseType", "course_type", "coursetype");
+            String courseNature = getFirstString(row, "courseNature", "course_nature", "coursenature");
+            Integer semester = getFirstInteger(row, "semester", "term");
             java.time.LocalDateTime createTime = null;
             Object ct = getFirstObject(row, "createTime", "create_time", "createtime");
             if (ct instanceof java.sql.Timestamp) {
@@ -73,6 +75,8 @@ public class CourseRepository {
                     hours,
                     status,
                     courseType,
+                    courseNature,
+                    semester,
                     createTime
                 ));
         }
@@ -106,16 +110,24 @@ public class CourseRepository {
         try { return Double.parseDouble(o.toString()); } catch (Exception e) { return null; }
     }
 
+    private Integer getFirstInteger(java.util.Map<String, Object> row, String... keys) {
+        Object o = getFirstObject(row, keys);
+        if (o == null) return null;
+        if (o instanceof Number) return ((Number) o).intValue();
+        try { return Integer.parseInt(o.toString()); } catch (Exception e) { return null; }
+    }
+
     public boolean insert(CoursePOJO course) {
         // 增加 status 插入项（若为空则默认 active）
         String sql = """
-            INSERT INTO course (courseId, majorId, courseName, courseCode, credit, `hour`, status, courseType, createTime)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())
+            INSERT INTO course (courseId, majorId, courseName, courseCode, credit, `hour`, status, courseType, courseNature, semester, createTime)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
         """;
 
         String id = java.util.UUID.randomUUID().toString();
 
         String status = course.getStatus() == null ? "active" : course.getStatus();
+        String courseNature = course.getCourseNature() == null ? "elective" : course.getCourseNature();
 
         return jdbcTemplate.update(sql,
             id,
@@ -125,7 +137,30 @@ public class CourseRepository {
             course.getCredit(),
             course.getHours(),
             status,
-            course.getCourseType()
+            course.getCourseType(),
+            courseNature,
+            course.getSemester()
+        ) == 1;
+    }
+
+    public boolean update(CoursePOJO course) {
+        String sql = """
+            UPDATE course
+            SET majorId = ?, courseName = ?, courseCode = ?, credit = ?, `hour` = ?,
+                status = ?, courseType = ?, courseNature = ?, semester = ?, updateTime = NOW()
+            WHERE courseId = ?
+        """;
+        return jdbcTemplate.update(sql,
+            course.getMajorId(),
+            course.getCourseName(),
+            course.getCourseCode(),
+            course.getCredit(),
+            course.getHours(),
+            course.getStatus(),
+            course.getCourseType(),
+            course.getCourseNature(),
+            course.getSemester(),
+            course.getCourseId()
         ) == 1;
     }
 

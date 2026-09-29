@@ -11,11 +11,13 @@ public class CoursePOJO {
     private Integer hours;
     private String status; // active/pending/closed
     private String courseType;
+    private String courseNature; // required/elective
+    private Integer semester; // 1-8
     private LocalDateTime createTime;
 
     public CoursePOJO() {}
 
-    public CoursePOJO(String courseId, String majorId, String courseName, String courseCode, Double credit, Integer hours, String status, String courseType, LocalDateTime createTime) {
+    public CoursePOJO(String courseId, String majorId, String courseName, String courseCode, Double credit, Integer hours, String status, String courseType, String courseNature, Integer semester, LocalDateTime createTime) {
         this.courseId = courseId;
         this.majorId = majorId;
         this.courseName = courseName;
@@ -24,6 +26,8 @@ public class CoursePOJO {
         this.hours = hours;
         this.status = status;
         this.courseType = courseType;
+        this.courseNature = courseNature;
+        this.semester = semester;
         this.createTime = createTime;
     }
 
@@ -89,6 +93,22 @@ public class CoursePOJO {
 
     public void setCourseType(String courseType) {
         this.courseType = courseType;
+    }
+
+    public String getCourseNature() {
+        return courseNature;
+    }
+
+    public void setCourseNature(String courseNature) {
+        this.courseNature = courseNature;
+    }
+
+    public Integer getSemester() {
+        return semester;
+    }
+
+    public void setSemester(Integer semester) {
+        this.semester = semester;
     }
 
     public LocalDateTime getCreateTime() {

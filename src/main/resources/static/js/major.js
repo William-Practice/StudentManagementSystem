@@ -60,13 +60,15 @@
 
                 <div class="space-y-2">
                     <div class="grid grid-cols-12 text-xs font-semibold text-gray-600 pb-2 mb-2 bg-gradient-to-r from-teal-50 to-cyan-50 -mx-5 px-5 py-2 rounded-lg">
-                        <div class="col-span-4 flex items-center"><i class="fa fa-book mr-2 text-teal-500"></i>课程名称</div>
-                        <div class="col-span-2 text-center"><i class="fa fa-hashtag mr-2 text-teal-500"></i>课程代码</div>
+                        <div class="col-span-3 flex items-center"><i class="fa fa-book mr-2 text-teal-500"></i>课程名称</div>
+                        <div class="col-span-1 text-center"><i class="fa fa-hashtag mr-2 text-teal-500"></i>课程代码</div>
                         <div class="col-span-1 text-center"><i class="fa fa-star mr-2 text-teal-500"></i>学分</div>
                         <div class="col-span-1 text-center"><i class="fa fa-clock mr-2 text-teal-500"></i>学时</div>
-                        <div class="col-span-2 text-center"><i class="fa fa-tags mr-2 text-teal-500"></i>类型</div>
+                        <div class="col-span-1 text-center"><i class="fa fa-tags mr-2 text-teal-500"></i>类型</div>
+                        <div class="col-span-1 text-center"><i class="fa fa-bookmark mr-2 text-teal-500"></i>性质</div>
+                        <div class="col-span-1 text-center"><i class="fa fa-calendar mr-2 text-teal-500"></i>学期</div>
                         <div class="col-span-1 text-center"><i class="fa fa-check-circle mr-2 text-teal-500"></i>状态</div>
-                        <div class="col-span-1 text-center">操作</div>
+                        <div class="col-span-2 text-center">操作</div>
                     </div>
 
                     <div id="major-courses-${major.majorId}" class="space-y-2 px-2" data-major-id="${major.majorId}">
@@ -96,13 +98,15 @@
                             courses.forEach(c => {
                                 html += `
                                 <div class="grid grid-cols-12 items-center text-sm py-3 border-b border-gray-100 rounded-lg px-2">
-                                    <div class="col-span-4 text-gray-800 font-medium flex items-center">${c.courseName || '-'}</div>
-                                    <div class="col-span-2 text-center text-gray-600">${c.courseCode || '-'}</div>
+                                    <div class="col-span-3 text-gray-800 font-medium flex items-center">${c.courseName || '-'}</div>
+                                    <div class="col-span-1 text-center text-gray-600">${c.courseCode || '-'}</div>
                                     <div class="col-span-1 text-center text-gray-600">${c.credit || '-'}</div>
                                         <div class="col-span-1 text-center text-gray-600">${(c.hours != null && c.hours !== '') ? c.hours : (c.classHours != null && c.classHours !== '') ? c.classHours : '-'}</div>
-                                    <div class="col-span-2 text-center text-gray-600">${getCourseTypeLabel(c.courseType)}</div>
+                                    <div class="col-span-1 text-center text-gray-600">${getCourseTypeLabel(c.courseType)}</div>
+                                    <div class="col-span-1 text-center text-gray-600">${getCourseNatureLabel(c.courseNature)}</div>
+                                    <div class="col-span-1 text-center text-gray-600">${getSemesterLabel(c.semester)}</div>
                                     <div class="col-span-1 text-center text-gray-600">${getCourseStatusLabel(c.status)}</div>
-                                    <div class="col-span-1 text-center flex justify-center space-x-2">
+                                    <div class="col-span-2 text-center flex justify-center space-x-2">
                                         <button class="bg-transparent text-teal-600 hover:text-teal-700 w-8 h-8 rounded-lg transition-all transform hover:scale-110 flex items-center justify-center"  title="编辑" onclick="openEditCourse('${c.courseId}','${majorId}')">
                                             <i class="fa fa-edit text-lg"></i>
                                         </button>
@@ -261,6 +265,21 @@
             }
         }
 
+        function getCourseNatureLabel(nature) {
+            const key = String(nature || '').toLowerCase().trim();
+            if (key === 'required' || key === '必修') {
+                return '<span class="grade-tag bg-teal-100 text-teal-700 rounded-md px-2 py-0.5">必修</span>';
+            }
+            if (key === 'elective' || key === '选修') {
+                return '<span class="grade-tag bg-yellow-100 text-yellow-700 rounded-md px-2 py-0.5">选修</span>';
+            }
+            return '<span class="grade-tag bg-gray-100 text-gray-700 rounded-md px-2 py-0.5">未设置</span>';
+        }
+
+        function getSemesterLabel(semester) {
+            return semester ? '第' + semester + '学期' : '未设置';
+        }
+
         function getCourseStatusLabel(s) {
             if (s == null) return '';
             const key = String(s).toLowerCase().trim();
@@ -301,26 +320,30 @@
 
                 let html = `
                     <div class="grid grid-cols-12 gap-2 font-semibold text-sm text-gray-600 mb-2">
-                        <div class="col-span-4">课程名称</div>
-                        <div class="col-span-2">课程代码</div>
+                        <div class="col-span-3">课程名称</div>
+                        <div class="col-span-1">课程代码</div>
                         <div class="col-span-1 text-center">学分</div>
                         <div class="col-span-1 text-center">学时</div>
-                        <div class="col-span-2">类型</div>
+                        <div class="col-span-1">类型</div>
+                        <div class="col-span-1">性质</div>
+                        <div class="col-span-1">学期</div>
                         <div class="col-span-1 text-center">状态</div>
-                        <div class="col-span-1 text-center">操作</div>
+                        <div class="col-span-2 text-center">操作</div>
                     </div>
                 `;
 
                 courses.forEach(c => {
                     html += `
                     <div class="grid grid-cols-12 items-center py-2 px-3 rounded-lg hover:bg-gray-50">
-                        <div class="col-span-4 font-medium text-gray-800">${c.courseName}</div>
-                        <div class="col-span-2 text-gray-600">${c.courseCode || ''}</div>
+                        <div class="col-span-3 font-medium text-gray-800">${c.courseName}</div>
+                        <div class="col-span-1 text-gray-600">${c.courseCode || ''}</div>
                         <div class="col-span-1 text-center text-gray-600">${c.credit || ''}</div>
                         <div class="col-span-1 text-center text-gray-600">${(c.hours != null && c.hours !== '') ? c.hours : (c.classHours != null && c.classHours !== '') ? c.classHours : '-'}</div>
-                        <div class="col-span-2 text-gray-600">${getCourseTypeLabel(c.courseType)}</div>
+                        <div class="col-span-1 text-gray-600">${getCourseTypeLabel(c.courseType)}</div>
+                        <div class="col-span-1 text-gray-600">${getCourseNatureLabel(c.courseNature)}</div>
+                        <div class="col-span-1 text-center text-gray-600">${getSemesterLabel(c.semester)}</div>
                         <div class="col-span-1 text-center text-gray-600">${getCourseStatusLabel(c.status)}</div>
-                        <div class="col-span-1 flex justify-center space-x-2">
+                        <div class="col-span-2 flex justify-center space-x-2">
                             <button class="bg-transparent text-teal-600 hover:text-teal-700 w-8 h-8 rounded-lg transition-all transform hover:scale-110 flex items-center justify-center"  title="编辑" onclick="openEditCourse('${c.courseId}','${majorId || ''}')">
                                 <i class="fa fa-edit text-lg"></i>
                             </button>
@@ -376,6 +399,8 @@
                 set('editCourseCredit', course.credit || '');
                 set('editCourseHours', course.hours || course.classHours || '');
                 set('editCourseType', course.courseType || '');
+                set('editCourseNature', course.courseNature || '');
+                set('editCourseSemester', course.semester || '');
                 set('editCourseStatus', course.status || '');
                 set('editCourseDescription', course.description || '');
                 openModal('editCourseModal');
@@ -394,6 +419,8 @@
                         set('editCourseCredit', course.credit || '');
                         set('editCourseHours', course.hours || course.classHours || '');
                         set('editCourseType', course.courseType || '');
+                        set('editCourseNature', course.courseNature || '');
+                        set('editCourseSemester', course.semester || '');
                         set('editCourseStatus', course.status || '');
                         set('editCourseDescription', course.description || '');
                         openModal('editCourseModal');
@@ -456,6 +483,8 @@
                 set('editCourseCredit', course.credit);
                 set('editCourseHours', course.hours || course.classHours || '');
                 set('editCourseType', course.courseType);
+                set('editCourseNature', course.courseNature);
+                set('editCourseSemester', course.semester);
                 set('editCourseStatus', course.status);
                 set('editCourseDescription', course.description || '');
 
@@ -787,6 +816,38 @@
                 } catch (err) {
                     console.error(err);
                     alert('课程添加失败');
+                }
+            });
+        }
+
+        var editCourseForm = document.getElementById('editCourseForm');
+        if (editCourseForm) {
+            editCourseForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                const bodyData = Object.fromEntries(formData.entries());
+                bodyData.credit = Number(bodyData.credit);
+                bodyData.hours = Number(bodyData.hours);
+                bodyData.semester = Number(bodyData.semester);
+
+                try {
+                    const res = await fetch('/api/course/' + bodyData.courseId, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(bodyData)
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    if (!res.ok) {
+                        alert(data.message || '课程修改失败');
+                        return;
+                    }
+                    alert('课程修改成功');
+                    closeModal('editCourseModal');
+                    if (window.currentMajorId) loadMajorCourses(window.currentMajorId);
+                    loadMajorList();
+                } catch (err) {
+                    console.error('课程修改失败', err);
+                    alert('课程修改失败，请检查后端服务');
                 }
             });
         }

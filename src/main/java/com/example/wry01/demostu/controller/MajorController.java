@@ -115,12 +115,37 @@ public class MajorController {
         if (course.getCourseName() == null || course.getCourseName().isBlank()) {
             return ResponseEntity.badRequest().body(Map.of("message", "课程名称不能为空"));
         }
+        if (course.getCourseNature() == null || course.getCourseNature().isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "课程性质不能为空"));
+        }
+        if (course.getSemester() == null || course.getSemester() < 1 || course.getSemester() > 8) {
+            return ResponseEntity.badRequest().body(Map.of("message", "开课学期必须是第1至第8学期"));
+        }
 
         boolean ok = courseRepository.insert(course);
         if (ok) {
             return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("message", "课程添加成功"));
         }
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", "课程添加失败"));
+    }
+
+    @PutMapping("/course/{id}")
+    public ResponseEntity<?> updateCourse(@PathVariable String id, @RequestBody CoursePOJO course) {
+        course.setCourseId(id);
+        if (course.getCourseName() == null || course.getCourseName().isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "课程名称不能为空"));
+        }
+        if (course.getCourseNature() == null || course.getCourseNature().isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "课程性质不能为空"));
+        }
+        if (course.getSemester() == null || course.getSemester() < 1 || course.getSemester() > 8) {
+            return ResponseEntity.badRequest().body(Map.of("message", "开课学期必须是第1至第8学期"));
+        }
+        boolean ok = courseRepository.update(course);
+        if (ok) {
+            return ResponseEntity.ok(Map.of("message", "课程修改成功"));
+        }
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "课程不存在"));
     }
 
     @DeleteMapping("/course/{id}")
