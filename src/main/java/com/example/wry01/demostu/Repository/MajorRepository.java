@@ -22,7 +22,7 @@ public class MajorRepository {
         String sql = """
             SELECT majorId, majorId, majorCode,
                    description, createTime, updateTime
-            FROM wry.major
+            FROM major
             ORDER BY createTime DESC
         """;
 
@@ -41,7 +41,7 @@ public class MajorRepository {
     // ✅ 新增专业（核心）
     public boolean insert(MajorPOJO major) {
         String sql = """
-            INSERT INTO wry.major
+            INSERT INTO major
             (majorId, majorCode, description, createTime, updateTime)
             VALUES (?, ?, ?, NOW(), NOW())
         """;
@@ -55,13 +55,13 @@ public class MajorRepository {
     }
 
     public boolean deleteById(String id) {
-        String sql = "DELETE FROM wry.major WHERE majorId = ?";
+        String sql = "DELETE FROM major WHERE majorId = ?";
         return jdbcTemplate.update(sql, id) == 1;
     }
 
     public boolean update(MajorPOJO major) {
         String sql = """
-        UPDATE wry.major
+        UPDATE major
         SET majorId = ?, majorCode = ?, description = ?, updateTime = NOW()
         WHERE majorId = ?
     """;

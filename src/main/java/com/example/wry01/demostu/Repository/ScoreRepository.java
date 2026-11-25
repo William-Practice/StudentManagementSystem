@@ -2,6 +2,8 @@ package com.example.wry01.demostu.Repository;
 
 import com.example.wry01.demostu.model.ScorePOJO;
 import com.example.wry01.demostu.model.StudentInfoPOJO;
+import com.example.wry01.demostu.vo.CourseScoreVO;
+import com.example.wry01.demostu.vo.StudentGradeVO;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -11,6 +13,8 @@ import org.springframework.stereotype.Repository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @Repository
 public class ScoreRepository {
@@ -136,38 +140,63 @@ public class ScoreRepository {
             };
 
         /* =====================================================
-       查询学生 + 分数（stuScore）
+       查询学生 + 每门课程成绩
        ===================================================== */
 
-    public List<StudentInfoPOJO> findStudentsWithScore() {
+    public List<StudentGradeVO> findStudentsWithScore() {
 
         String sql = """
-            SELECT stuId,
-                   stuName,
-                   gender,
-                   age,
-                   majorId,
-                   class,
-                   enrollment_year,
-                   education_system,
-                   email,
-                   phone,
-                   birthDate,
-                   ethnicity,
-                   schoolId,
-                   stuScore
-            FROM student_info
-            ORDER BY stuScore DESC
+            SELECT st.stuId,
+                   st.stuName,
+                   st.stuScore,
+                   c.courseId,
+                   c.courseName,
+                   c.credit,
+                   s.score,
+                   s.grade
+            FROM student_info st
+            LEFT JOIN score s ON s.stuId = st.stuId
+            LEFT JOIN course c ON c.courseId = s.courseId
+            ORDER BY st.stuScore DESC, st.stuId, c.courseId
         """;
 
         logger.info("查询学生及其成绩");
 
         try {
-            return jdbcTemplate.query(sql, studentRowMapper);
+            Map<String, StudentGradeVO> students = new LinkedHashMap<>();
+            jdbcTemplate.query(sql, rs -> {
+                String studentId = rs.getString("stuId");
+                StudentGradeVO student = students.get(studentId);
+                if (student == null) {
+                    student = new StudentGradeVO(studentId, rs.getString("stuName"),
+                            getDouble(rs, "stuScore"));
+                    students.put(studentId, student);
+                }
+
+                String courseId = rs.getString("courseId");
+                if (courseId != null) {
+                    student.getCourses().add(new CourseScoreVO(
+                            courseId,
+                            getString(rs, "courseName"),
+                            getDouble(rs, "credit"),
+                            getDouble(rs, "score"),
+                            getString(rs, "grade")));
+                }
+            });
+            return List.copyOf(students.values());
         } catch (Exception e) {
             logger.error("查询学生成绩失败", e);
             return List.of();
         }
+    }
+
+    private static String getString(ResultSet rs, String column) throws SQLException {
+        return rs.getString(column);
+    }
+
+    private static Double getDouble(ResultSet rs, String column) throws SQLException {
+        Object value = rs.getObject(column);
+        return value == null ? null : ((Number) value).doubleValue();
     }
 
 }

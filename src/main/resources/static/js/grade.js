@@ -18,26 +18,37 @@
                 .then(data => {
                     console.log('学生数据加载成功:', data);
 
-                    // 按学生分组成绩数据 - 每个学生对应一个成绩
+                    // 接口返回每个学生的真实课程成绩明细，不再把 stuScore 总评伪装成课程。
                     allStudentGradesMap = {};
                     data.forEach((student) => {
-                        var studentId = student.studentId;  // ← 修复
-                        var studentName = student.name;     // ← 修复
-                        var score = student.score;          // ← 修复
+                        // 兼容旧接口字段，避免旧服务未重启时页面出现 undefined。
+                        var studentId = student.studentId || student.stuId || student.stu_id;
+                        var studentName = student.name || student.studentName || student.stuName || student.stu_name || '-';
                         if (!allStudentGradesMap[studentId]) {
+                            var courses = Array.isArray(student.courses)
+                                ? student.courses
+                                : (Array.isArray(student.scores) ? student.scores : []);
+                            // 旧接口只有 student_info.stuScore 时，保留一条明确的总评展示行。
+                            if (courses.length === 0) {
+                                var overallScore = Number(student.score ?? student.stuScore ?? student.stu_score);
+                                if (Number.isFinite(overallScore)) {
+                                    courses = [{
+                                        courseId: 'TOTAL',
+                                        courseName: '总评成绩',
+                                        credits: 1,
+                                        score: overallScore,
+                                        grade: getGrade(overallScore),
+                                        isOverall: true
+                                    }];
+                                }
+                            }
                             allStudentGradesMap[studentId] = {
-                                studentId: student.stu_id,
-                                studentName: student.stu_name,
-                                courses: []
+                                studentId: studentId || '-',
+                                studentName: studentName,
+                                overallScore: Number(student.score ?? student.stuScore ?? student.stu_score),
+                                courses: courses
                             };
                         }
-                        // 将学生的总分数作为一门课程（根据现有数据结构调整）
-                        allStudentGradesMap[studentId].courses.push({
-                            courseId: 'TOTAL',
-                            courseName: '总评成绩',
-                            score: student.stu_score,
-                            credit: 1 // 默认学分，实际应从数据中获取
-                        });
                     });
 
                     // 渲染成绩列表
@@ -63,10 +74,16 @@
                     var totalScore = 0;
                     var totalCredit = 0;
                     student.courses.forEach(function (course) {
-                        totalScore += course.score * course.credit;
-                        totalCredit += course.credit;
+                        var score = Number(course.score);
+                        var credit = Number(course.credits ?? course.credit);
+                        if (Number.isFinite(score) && Number.isFinite(credit) && credit > 0) {
+                            totalScore += score * credit;
+                            totalCredit += credit;
+                        }
                     });
-                    var avgScore = totalCredit > 0 ? (totalScore / totalCredit).toFixed(1) : 0;
+                    var avgScore = totalCredit > 0
+                        ? (totalScore / totalCredit).toFixed(1)
+                        : (Number.isFinite(student.overallScore) ? student.overallScore.toFixed(1) : '-');
 
                     // 学生卡片
                     str += "<div class=\"glass-effect rounded-2xl p-5 card-shadow border border-white/50 mb-4 hover:scale-[1.01] transition-transform\">\n" +
@@ -103,19 +120,20 @@
 
                         str += "                    <div class=\"grid grid-cols-12 items-center text-sm py-3 border-b border-gray-100 table-row-hover rounded-lg px-2\" data-score-id=\"" + course.courseId + "\" data-student-id=\"" + student.studentId + "\">\n" +
                             "                        <div class=\"col-span-4 text-gray-800 font-medium flex items-center\"><i class=\"fa fa-book-open mr-2 text-teal-400\"></i>" + course.courseName + "</div>\n" +
-                            "                        <div class=\"col-span-2 text-center text-gray-600\">" + course.credit + "</div>\n" +
+                        "                        <div class=\"col-span-2 text-center text-gray-600\">" + (course.credits ?? course.credit ?? '-') + "</div>\n" +
                             "                        <div class=\"col-span-2 text-center " + scoreClass + " font-bold\">" + course.score + "</div>\n" +
                             "                        <div class=\"col-span-2 text-center\">\n" +
                             "                            <span class=\"grade-tag " + gradeBg + "\">" + getGrade(course.score) + "</span>\n" +
                             "                        </div>\n" +
-                            "                        <div class=\"col-span-2 text-center flex justify-center space-x-2\">\n" +
-                            "                            <button onclick=\"editScore(" + course.courseId + ", '" + course.courseName.replace(/'/g, "\\'") + "', " + course.score + ")\" class=\"bg-transparent text-teal-600 hover:text-teal-700 w-8 h-8 rounded-lg transition-all transform hover:scale-110 flex items-center justify-center\" style=\"background-color: transparent !important; border: none !important;\" title=\"修改\">\n" +
-                            "                                <i class=\"fa fa-edit text-lg\"></i>\n" +
-                            "                            </button>\n" +
-                            "                            <button onclick=\"deleteScore(" + course.courseId + ")\" class=\"bg-transparent text-teal-600 hover:text-teal-700 w-8 h-8 rounded-lg transition-all transform hover:scale-110 flex items-center justify-center\" style=\"background-color: transparent !important; border: none !important;\" title=\"删除\">\n" +
-                            "                                <i class=\"fa fa-trash text-lg\"></i>\n" +
-                            "                            </button>\n" +
-                            "                        </div>\n" +
+                        "                        <div class=\"col-span-2 text-center flex justify-center space-x-2\">" +
+                        (course.isOverall ? "                            <span class=\"text-gray-400\">—</span>\n" :
+                        "                            <button onclick=\"editScore(" + course.courseId + ", '" + course.courseName.replace(/'/g, "\\'") + "', " + course.score + ")\" class=\"bg-transparent text-teal-600 hover:text-teal-700 w-8 h-8 rounded-lg transition-all transform hover:scale-110 flex items-center justify-center\" style=\"background-color: transparent !important; border: none !important;\" title=\"修改\">\n" +
+                        "                                <i class=\"fa fa-edit text-lg\"></i>\n" +
+                        "                            </button>\n" +
+                        "                            <button onclick=\"deleteScore(" + course.courseId + ")\" class=\"bg-transparent text-teal-600 hover:text-teal-700 w-8 h-8 rounded-lg transition-all transform hover:scale-110 flex items-center justify-center\" style=\"background-color: transparent !important; border: none !important;\" title=\"删除\">\n" +
+                        "                                <i class=\"fa fa-trash text-lg\"></i>\n" +
+                        "                            </button>\n") +
+                        "                        </div>\n" +
                             "                    </div>\n";
                     });
 
