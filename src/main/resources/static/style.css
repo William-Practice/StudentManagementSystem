@@ -277,3 +277,12 @@
         animation: logo-float 3s ease-in-out infinite;
     }
 }
+
+/* 未接通的成绩写入操作保留位置，但避免演示时产生无响应点击。 */
+.score-action-disabled {
+    opacity: 0.45 !important;
+    cursor: not-allowed !important;
+}
+.score-action-disabled:hover {
+    transform: none !important;
+}

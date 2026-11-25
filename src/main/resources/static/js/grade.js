@@ -28,24 +28,9 @@
                             var courses = Array.isArray(student.courses)
                                 ? student.courses
                                 : (Array.isArray(student.scores) ? student.scores : []);
-                            // 旧接口只有 student_info.stuScore 时，保留一条明确的总评展示行。
-                            if (courses.length === 0) {
-                                var overallScore = Number(student.score ?? student.stuScore ?? student.stu_score);
-                                if (Number.isFinite(overallScore)) {
-                                    courses = [{
-                                        courseId: 'TOTAL',
-                                        courseName: '总评成绩',
-                                        credits: 1,
-                                        score: overallScore,
-                                        grade: getGrade(overallScore),
-                                        isOverall: true
-                                    }];
-                                }
-                            }
                             allStudentGradesMap[studentId] = {
                                 studentId: studentId || '-',
                                 studentName: studentName,
-                                overallScore: Number(student.score ?? student.stuScore ?? student.stu_score),
                                 courses: courses
                             };
                         }
@@ -83,7 +68,7 @@
                     });
                     var avgScore = totalCredit > 0
                         ? (totalScore / totalCredit).toFixed(1)
-                        : (Number.isFinite(student.overallScore) ? student.overallScore.toFixed(1) : '-');
+                        : '-';
 
                     // 学生卡片
                     str += "<div class=\"glass-effect rounded-2xl p-5 card-shadow border border-white/50 mb-4 hover:scale-[1.01] transition-transform\">\n" +
@@ -113,29 +98,33 @@
                         "                        <div class=\"col-span-2 text-center\">操作</div>\n" +
                         "                    </div>\n";
 
-                    // 该学生的所有课程成绩
-                    student.courses.forEach(function (course) {
-                        var scoreClass = course.score >= 90 ? 'text-green-600' : (course.score >= 80 ? 'text-teal-600' : (course.score >= 70 ? 'text-gray-600' : 'text-yellow-600'));
-                        var gradeBg = course.score >= 90 ? 'bg-green-100 text-green-700' : (course.score >= 80 ? 'bg-teal-100 text-teal-700' : (course.score >= 70 ? 'bg-gray-100 text-gray-700' : 'bg-yellow-100 text-yellow-700'));
+                    if (student.courses.length === 0) {
+                        str += "                    <div class=\"text-center text-gray-500 py-6\">暂无成绩记录</div>\n";
+                    } else {
+                        // 该学生的所有课程成绩
+                        student.courses.forEach(function (course) {
+                            var scoreClass = course.score >= 90 ? 'text-green-600' : (course.score >= 80 ? 'text-teal-600' : (course.score >= 70 ? 'text-gray-600' : 'text-yellow-600'));
+                            var gradeBg = course.score >= 90 ? 'bg-green-100 text-green-700' : (course.score >= 80 ? 'bg-teal-100 text-teal-700' : (course.score >= 70 ? 'bg-gray-100 text-gray-700' : 'bg-yellow-100 text-yellow-700'));
 
-                        str += "                    <div class=\"grid grid-cols-12 items-center text-sm py-3 border-b border-gray-100 table-row-hover rounded-lg px-2\" data-score-id=\"" + course.courseId + "\" data-student-id=\"" + student.studentId + "\">\n" +
-                            "                        <div class=\"col-span-4 text-gray-800 font-medium flex items-center\"><i class=\"fa fa-book-open mr-2 text-teal-400\"></i>" + course.courseName + "</div>\n" +
-                        "                        <div class=\"col-span-2 text-center text-gray-600\">" + (course.credits ?? course.credit ?? '-') + "</div>\n" +
+                            str += "                    <div class=\"grid grid-cols-12 items-center text-sm py-3 border-b border-gray-100 table-row-hover rounded-lg px-2\" data-score-id=\"" + course.courseId + "\" data-student-id=\"" + student.studentId + "\">\n" +
+                                "                        <div class=\"col-span-4 text-gray-800 font-medium flex items-center\" title=\"" + String(course.courseName || '-').replace(/\"/g, '&quot;') + "\"><i class=\"fa fa-book-open mr-2 text-teal-400\"></i>" + course.courseName + "</div>\n" +
+                                "                        <div class=\"col-span-2 text-center text-gray-600\">" + (course.credits ?? course.credit ?? '-') + "</div>\n" +
                             "                        <div class=\"col-span-2 text-center " + scoreClass + " font-bold\">" + course.score + "</div>\n" +
                             "                        <div class=\"col-span-2 text-center\">\n" +
                             "                            <span class=\"grade-tag " + gradeBg + "\">" + getGrade(course.score) + "</span>\n" +
                             "                        </div>\n" +
-                        "                        <div class=\"col-span-2 text-center flex justify-center space-x-2\">" +
-                        (course.isOverall ? "                            <span class=\"text-gray-400\">—</span>\n" :
-                        "                            <button onclick=\"editScore(" + course.courseId + ", '" + course.courseName.replace(/'/g, "\\'") + "', " + course.score + ")\" class=\"bg-transparent text-teal-600 hover:text-teal-700 w-8 h-8 rounded-lg transition-all transform hover:scale-110 flex items-center justify-center\" style=\"background-color: transparent !important; border: none !important;\" title=\"修改\">\n" +
-                        "                                <i class=\"fa fa-edit text-lg\"></i>\n" +
-                        "                            </button>\n" +
-                        "                            <button onclick=\"deleteScore(" + course.courseId + ")\" class=\"bg-transparent text-teal-600 hover:text-teal-700 w-8 h-8 rounded-lg transition-all transform hover:scale-110 flex items-center justify-center\" style=\"background-color: transparent !important; border: none !important;\" title=\"删除\">\n" +
-                        "                                <i class=\"fa fa-trash text-lg\"></i>\n" +
-                        "                            </button>\n") +
-                        "                        </div>\n" +
+                            "                        <div class=\"col-span-2 text-center flex justify-center space-x-2\">" +
+                            (course.isOverall ? "                            <span class=\"text-gray-400\">—</span>\n" :
+                            "                            <button type=\"button\" disabled aria-disabled=\"true\" class=\"score-action-disabled bg-transparent text-teal-600 w-8 h-8 rounded-lg transition-all flex items-center justify-center\" style=\"background-color: transparent !important; border: none !important;\" title=\"暂未实现\">\n" +
+                            "                                <i class=\"fa fa-edit text-lg\"></i>\n" +
+                            "                            </button>\n" +
+                            "                            <button type=\"button\" disabled aria-disabled=\"true\" class=\"score-action-disabled bg-transparent text-teal-600 w-8 h-8 rounded-lg transition-all flex items-center justify-center\" style=\"background-color: transparent !important; border: none !important;\" title=\"暂未实现\">\n" +
+                            "                                <i class=\"fa fa-trash text-lg\"></i>\n" +
+                            "                            </button>\n") +
+                            "                        </div>\n" +
                             "                    </div>\n";
-                    });
+                        });
+                    }
 
                     str += "                </div>\n" +
                         "            </div>\n";
@@ -197,10 +186,6 @@
             return 'F';
         }
 
-        // 页面加载时初始化成绩数据
-        document.addEventListener('DOMContentLoaded', function () {
-            loadGradeData();
-        });
         document.getElementById('addGradeForm').addEventListener('submit', function (e) {
             e.preventDefault();
             var formData = new FormData(this);

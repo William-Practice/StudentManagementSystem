@@ -28,13 +28,15 @@
             }
 
             let html = '';
+            const genderMap = { male: '男', female: '女', M: '男', F: '女' };
             students.forEach(student => {
                 console.log(student);
+                const genderText = genderMap[student.gender] || student.gender || '未填写';
                 html += `
             <div class="grid grid-cols-12 items-center py-3 px-4 hover:bg-teal-50 rounded-xl transition-all group">
                 <div class="col-span-2 font-medium text-gray-800">${student.studentId || ''}</div>
                 <div class="col-span-2 font-medium text-gray-800">${student.name || ''}</div>
-                <div class="col-span-1 text-center">${student.gender || ''}</div>
+                <div class="col-span-1 text-center">${genderText}</div>
                 <div class="col-span-1 text-center">${student.age || ''}</div>
 
                 <!-- ✅ 这里是关键 -->

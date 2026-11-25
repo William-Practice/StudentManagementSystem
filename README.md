@@ -1,457 +1,138 @@
-# StudentManagementSystem 项目构造过程
+# WL Student Hub · 学生管理系统
 
-这是一个基于 Spring Boot、MySQL 和原生前端页面构建的学生管理系统。项目当前品牌已统一为 **WL Student Hub**，主要功能覆盖学生信息、成绩、专业和课程管理。
+基于 Spring Boot、MySQL 和原生 JavaScript 的学生信息管理练习项目。源自课程的阶段一模板二次开发，前端包含 AI 生成代码，后续在此基础上整理页面、接口与数据映射。
 
-仓库地址：
+当前是一个单体应用：Spring Boot 同时提供静态页面和 REST 接口，通过 `JdbcTemplate` 手写 SQL 访问 MySQL。架构重写、部署与压测目标见 [AGENTS.md](AGENTS.md)，其中的待办和示例数字不代表已经实现的功能或测量结果。
 
-```text
-https://github.com/William-Practice/StudentManagementSystem
-```
+## 是什么
 
-## 一、项目定位
+| 模块 | 当前行为与边界 |
+| --- | --- |
+| 学生列表 | 从数据库读取学生信息，JOIN 专业表显示专业名称；支持姓名、学号的前端筛选；性别展示为中文，空值显示“未填写” |
+| 成绩查询 | `GET /api/grades` 关联学生、成绩、课程；按真实课程计数并按学分计算加权平均分；无课程时显示“暂无成绩记录”和 `-`，不会把学生综合分当成课程 |
+| 专业与课程 | 展示专业及课程信息；已定义增改删接口，但部分写入存在字段或 SQL 问题，见下方技术债 |
+| 班级名称 | 通过 `GET /api/classes` 读取配置中的班级编码映射 |
+| 仪表板、统计分析 | 仍包含固定演示指标和图表数据，不能当作数据库实时统计；欢迎语使用学生列表的首个姓名，不代表登录身份 |
 
-本项目从一个已有学生管理系统基础上重新整理，重点完成了以下工作：
+成绩页当前只承诺查询展示：新增入口、课程行的修改和删除按钮均保留位置但已禁用，并以“暂未实现”提示，避免点击后无响应。写入流程尚未接通；学生编辑也有字段映射不完整的问题，不能将页面上的全部操作视为已验证功能。
 
-- 重新初始化并提交到新的 GitHub 仓库。
-- 清理原有不可信品牌内容，统一替换为 WL 主题。
-- 将前端从 CDN 运行方式改为本地构建。
-- 将学生、成绩、专业/课程 JavaScript 拆分为独立模块。
-- 完善数据库课程内容，补齐大学英语和体育课程。
-- 为课程表增加课程性质和开课学期字段。
-- 保留 Spring Boot + MySQL 的简单教学项目结构，方便继续扩展。
+技术栈以 [pom.xml](pom.xml) 和 [package.json](package.json) 为准：Java 17、Spring Boot 3.2.5、Spring Web / JDBC / Actuator、MySQL 8、Maven Wrapper；前端使用原生 HTML / JavaScript、Tailwind CSS 3、本地 Font Awesome 与 Chart.js。
 
-## 二、技术栈
+## 怎么跑
 
-后端：
+### 1. 准备环境
 
-- Java 17
-- Spring Boot 3.2.5
-- Spring Web
-- Spring JDBC
-- MySQL 8
-- Maven Wrapper
+需要 JDK 17、可连接的 MySQL 8 和 MySQL 命令行客户端。Maven Wrapper 首次运行需要下载 Maven 及项目依赖。
 
-前端：
+CSS 产物已放在仓库里，仅运行页面无需 Node.js。修改 Tailwind 样式时才需要安装 Node.js / npm 并重新构建 CSS。
 
-- HTML
-- CSS
-- JavaScript
-- Tailwind CSS 本地构建
-- Font Awesome 本地图标
-- Chart.js 本地脚本
+以下命令在仓库根目录执行。
 
-数据库：
+### 2. 初始化演示数据库
 
-- MySQL 数据库名：`wry`
-- 当前主要表：`student_info`、`major`、`course`、`score`
+使用根目录的 [schema.sql](schema.sql) 与 [demo-data.sql](demo-data.sql)。前者创建 `school`、`major`、`course`、`student_info`、`score`，后者插入虚构演示数据。演示数据与本机现有数据不保证相同。
 
-## 三、目录结构
-
-```text
-StuSpringBoot
-├── pom.xml
-├── package.json
-├── tailwind.config.cjs
-├── src
-│   └── main
-│       ├── java
-│       │   └── com/example/wry01/demostu
-│       │       ├── DemoStuApplication.java
-│       │       ├── config
-│       │       ├── controller
-│       │       ├── model
-│       │       ├── Repository
-│       │       └── vo
-│       └── resources
-│           ├── application.yml
-│           ├── db
-│           │   └── course-enhancement.sql
-│           └── static
-│               ├── index.html
-│               ├── style.css
-│               ├── css
-│               ├── images
-│               └── js
-│                   ├── student.js
-│                   ├── grade.js
-│                   └── major.js
-└── README.md
-```
-
-## 四、后端构造过程
-
-### 1. Spring Boot 项目入口
-
-项目入口位于：
-
-```text
-src/main/java/com/example/wry01/demostu/DemoStuApplication.java
-```
-
-通过 `@SpringBootApplication` 启动整个系统。
-
-### 2. 数据库连接配置
-
-数据库配置位于：
-
-```text
-src/main/resources/application.yml
-```
-
-当前连接的是本地 MySQL：
-
-```yaml
-spring:
-  datasource:
-    url: jdbc:mysql://localhost:3306/wry?serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
-    username: root
-    password: ${DB_PASSWORD:}
-    driver-class-name: com.mysql.cj.jdbc.Driver
-```
-
-### 3. Controller 层
-
-主要接口集中在：
-
-- `StudentController`：学生增删改查、学生成绩视图、班级映射接口
-- `MajorController`：专业管理、课程管理
-
-常见接口包括：
-
-```text
-GET    /api/student
-GET    /api/student/{studentId}
-POST   /api/student
-PUT    /api/student/{studentId}
-DELETE /api/student/{studentId}
-
-GET    /api/majors
-POST   /api/major
-PUT    /api/major/{id}
-DELETE /api/major/{id}
-
-GET    /api/major/{id}/courses
-POST   /api/course
-PUT    /api/course/{id}
-DELETE /api/course/{id}
-```
-
-### 4. Repository 层
-
-项目没有使用 MyBatis 或 JPA，而是使用 `JdbcTemplate` 直接访问数据库。
-
-主要 Repository：
-
-- `StudentRepository`
-- `ScoreRepository`
-- `MajorRepository`
-- `CourseRepository`
-
-这种方式结构简单，适合课程设计或学习项目，但后续如果业务继续扩大，可以考虑迁移到 MyBatis Plus 或 JPA。
-
-## 五、数据库构造过程
-
-### 1. 课程表完善
-
-原始课程表已有字段：
-
-```text
-courseId
-courseName
-courseCode
-credit
-hour
-courseType
-status
-createTime
-updateTime
-majorId
-```
-
-后续新增了两个字段：
-
-```text
-courseNature  课程性质，required/elective
-semester      开课学期，1-8
-```
-
-对应迁移脚本：
-
-```text
-src/main/resources/db/course-enhancement.sql
-```
-
-### 2. 补齐课程数据
-
-补齐前，课程中缺少：
-
-- 大学英语（二）
-- 体育（一）
-
-补齐后，公共基础课程序列更完整：
-
-```text
-大学英语（一）
-大学英语（二）
-大学英语（三）
-大学英语（四）
-
-体育（一）
-体育（二）
-体育（三）
-体育（四）
-```
-
-### 3. 课程性质和学期
-
-课程性质拆分为独立字段后，不再和课程类型混在一起：
-
-```text
-courseType    课程类型：public/professional/elective
-courseNature 课程性质：required/elective
-semester     开课学期：1-8
-```
-
-这样可以表达：
-
-- 公共课可以是必修课。
-- 专业课可以是必修课。
-- 专业方向课可以是选修课。
-- 通识课也可以是选修课。
-
-## 六、前端构造过程
-
-### 1. 页面入口
-
-前端主页面是：
-
-```text
-src/main/resources/static/index.html
-```
-
-页面包含：
-
-- 顶部导航
-- 学生管理
-- 成绩管理
-- 专业管理
-- 统计图表
-- 添加/编辑弹窗
-
-### 2. WL 品牌替换
-
-原有前端中涉及旧品牌的内容已清理，改为：
-
-```text
-WL Student Hub
-WL学生管理系统
-```
-
-同时新增 WL 图标：
-
-```text
-src/main/resources/static/images/wl-mark.svg
-```
-
-### 3. JavaScript 拆分
-
-原始页面中的大段内联 JavaScript 被拆分为三个模块：
-
-```text
-src/main/resources/static/js/student.js
-src/main/resources/static/js/grade.js
-src/main/resources/static/js/major.js
-```
-
-对应职责：
-
-- `student.js`：学生列表、学生搜索、添加学生、编辑学生、删除学生。
-- `grade.js`：成绩列表、成绩搜索、成绩等级展示、添加/编辑成绩。
-- `major.js`：专业列表、课程列表、添加/编辑专业、添加/编辑课程。
-
-### 4. 去掉 Tailwind CDN
-
-原项目使用 Tailwind CDN，改造后变成本地构建。
-
-源码入口：
-
-```text
-src/main/resources/static/css/input.css
-```
-
-构建输出：
-
-```text
-src/main/resources/static/css/app.css
-```
-
-构建命令：
+**`schema.sql` 含 `DROP TABLE`，会清空同名表。只对新建的演示库执行；已有数据先备份，不要直接覆盖。**
 
 ```bash
-npm run build:frontend
+mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS wry CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"
+mysql -u root -p --default-character-set=utf8mb4 wry < schema.sql
+mysql -u root -p --default-character-set=utf8mb4 wry < demo-data.sql
 ```
 
-对应 `package.json`：
+不要将 `src/main/resources/db/schema.sql` 当作当前初始化入口：它是使用 `student` 等旧表的历史脚本，与当前代码不匹配。`src/main/resources/db/course-enhancement.sql` 是旧库迁移脚本；根目录 schema 已包含相关课程字段，不要重复执行其中的 `ADD COLUMN`。
 
-```json
-{
-  "scripts": {
-    "build:css": "tailwindcss -i ./src/main/resources/static/css/input.css -o ./src/main/resources/static/css/app.css --minify",
-    "build:frontend": "npm run build:css"
-  }
-}
-```
-
-### 5. 本地资源替换
-
-前端资源尽量改为本地加载：
-
-- Tailwind：本地构建
-- Font Awesome：本地 CSS 和字体
-- Chart.js：本地 `chart.umd.min.js`
-- WL 图标：本地 SVG
-
-这样可以降低 CDN 失效、断网或加载慢带来的问题。
-
-## 七、课程管理功能完善
-
-课程管理现在支持：
-
-- 展示课程名称
-- 展示课程代码
-- 展示学分
-- 展示学时
-- 展示课程类型
-- 展示课程性质
-- 展示开课学期
-- 展示课程状态
-- 添加课程
-- 编辑课程
-- 删除课程
-
-课程添加和编辑表单新增：
-
-```text
-课程性质：必修 / 选修
-开课学期：第1学期 至 第8学期
-```
-
-后端新增课程修改接口：
-
-```text
-PUT /api/course/{id}
-```
-
-## 八、运行方式
-
-### 1. 安装前端依赖
+初始化后可检查表和数据：
 
 ```bash
-npm install
+mysql -u root -p wry -e "SHOW TABLES; SELECT COUNT(*) AS students FROM student_info; SELECT COUNT(*) AS scores FROM score;"
 ```
 
-### 2. 构建前端 CSS
+### 3. 配置连接并启动
+
+连接配置位于 [application.yml](src/main/resources/application.yml)。可通过 Spring Boot 环境变量覆盖文件中的本地默认连接和凭据。以下是 Bash 示例，密码在终端交互输入：
 
 ```bash
-npm run build:frontend
-```
-
-### 3. 启动后端
-
-```bash
+export SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/wry?serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false'
+export SPRING_DATASOURCE_USERNAME='root'
+read -rsp 'MySQL password: ' SPRING_DATASOURCE_PASSWORD
+export SPRING_DATASOURCE_PASSWORD
 ./mvnw spring-boot:run
 ```
 
-Windows PowerShell 中可以使用：
+Windows 使用 `mvnw.cmd`，并在环境变量或本地配置中设置相同的连接参数。
 
-```powershell
-.\mvnw.cmd spring-boot:run
+打开 [http://127.0.0.1:8080/](http://127.0.0.1:8080/)。页面和接口由同一应用提供，无需另起前端开发服务器。
+
+若需以 JAR 运行：
+
+```bash
+./mvnw package
+java -jar target/demoStu-0.0.1-SNAPSHOT.jar
 ```
 
-### 4. 打包检查
+修改静态 JS 后，如果服务仍返回旧内容，需要重新构建并重启运行中的应用，再强制刷新浏览器。
 
-```powershell
-.\mvnw.cmd -DskipTests package
+### 4. 修改样式时构建 CSS
+
+```bash
+npm ci
+npm run build:frontend
 ```
 
-打包成功后会生成：
+此命令由 `static/css/input.css` 生成 `static/css/app.css`；不会打包 JavaScript，也不会构建后端。
 
-```text
-target/demoStu-0.0.1-SNAPSHOT.jar
+### 5. 检查服务
+
+```bash
+curl --noproxy '*' -i http://127.0.0.1:8080/actuator/health
+curl --noproxy '*' -i http://127.0.0.1:8080/api/student
+curl --noproxy '*' -i http://127.0.0.1:8080/api/grades
 ```
 
-## 九、验证过程
+健康检查正常时应返回 `UP`；两个列表接口返回 JSON 数组。若列表为空，应同时核对数据库内容和应用日志：成绩 Repository 会捕获查询异常并返回空列表，因此 HTTP 200 本身不足以证明查询成功。
 
-项目整理过程中执行过以下检查：
+前端语法检查：
 
 ```bash
 node --check src/main/resources/static/js/student.js
 node --check src/main/resources/static/js/grade.js
 node --check src/main/resources/static/js/major.js
-npm run build:frontend
 ```
 
-后端打包：
+仓库尚无 `src/test` 自动化测试；`npm test` 也是返回失败的占位命令。以上启动与检查命令是复现入口，不是全功能验收报告。
 
-```powershell
-.\mvnw.cmd -DskipTests package
-```
-
-数据库验证结果：
+## 代码在哪里
 
 ```text
-课程总数：52
-课程性质缺失：0
-开课学期缺失：0
+src/main/java/com/example/wry01/demostu/
+  controller/     REST 接口，直接调用 Repository
+  Repository/     JdbcTemplate 与手写 SQL（尚无 service 层）
+  model/          数据模型
+  vo/             页面返回对象
+  config/         班级映射配置
+src/main/resources/
+  application.yml 数据库连接、班级映射
+  static/         HTML、CSS、JavaScript 与本地资源
+  db/             历史 schema 与课程迁移脚本
+schema.sql        当前演示库建表入口
+demo-data.sql     虚构演示数据
 ```
 
-## 十、Git 构造过程
+## 有什么技术债
 
-项目初始化并提交到：
+| 问题 | 当前证据与影响 | 后续方向 |
+| --- | --- | --- |
+| 成绩写入与操作控件未完成 | `grade.js` 的新增、修改请求仍指向 `/demoStu/hello-servlet`，后端没有对应处理器；课程行的修改、删除按钮及顶部新增入口已禁用并标注“暂未实现” | 为成绩实现 REST 写入接口，按 `(stuId, courseId)` 复合主键操作并补齐前端处理，再恢复这些入口 |
+| 专业写入 SQL 不一致 | `MajorRepository.insert()` 的插入列包含 `majorId` 却没有 `majorName`；查询和更新也存在编号与名称混用 | 统一编号、名称字段的读写，再做接口验证 |
+| 课程更新与建表脚本不一致 | `CourseRepository.update()` 写入 `updateTime`，根目录 schema 的 `course` 表没有该列 | 统一 schema 与 Repository，并建立版本化迁移 |
+| 学生编辑字段不完整 | 前端提交 `major`，后端更新使用 `majorId`；详情接口与表单中的入学年份、联系方式等字段未完整对齐 | 统一请求与返回 DTO，逐字段验证保存结果 |
+| 权限与输入处理欠缺 | 没有登录鉴权和权限隔离；列表使用 `innerHTML` 拼接数据，存在 XSS 风险；数据库凭据仍在配置中 | 增加鉴权、输出转义和参数校验，移出默认凭据 |
+| 业务分层和错误处理欠缺 | Controller 直接调用 Repository；缺少统一响应、全局异常处理与业务事务边界；部分 SQL 异常被转成空列表 | 提取 service 层，明确事务与错误返回 |
+| 数据关系约束不足 | 根目录 schema 未定义业务外键；删除学生、专业、课程没有完整的关联清理策略 | 明确删除约束与事务策略，防止孤立记录 |
+| 列表与统计待完善 | 学生查询一次返回全量数据，在浏览器筛选；仪表板与图表仍含固定数据 | 实现服务端分页、筛选和基于数据库的统计 |
+| 工程验证尚未建立 | 无自动化测试、Docker 部署文件或可复现压测报告；未引入 Redis，连接池参数未显式配置 | 先留存改造前压测基线，再按任务书实施和对比验证 |
 
-```text
-https://github.com/William-Practice/StudentManagementSystem
-```
+本轮成绩页点击验收：姓名查询、重置和回车查询均已绑定并过滤学生卡片；无课程学生显示 `-` 与“暂无成绩记录”；未接通的成绩写入入口已统一禁用。
 
-关键提交包括：
-
-```text
-Replace Kaka branding with WL
-Refresh WL branding and visual theme
-Build frontend locally and unify WL modules
-Complete course catalog metadata
-Refresh compiled frontend styles
-```
-
-这些提交大致对应：
-
-1. 清理旧品牌内容。
-2. 统一 WL 视觉主题。
-3. 去掉 Tailwind CDN，拆分前端 JS。
-4. 完善课程表字段和课程数据。
-5. 重新生成本地前端构建产物。
-
-## 十一、后续可优化方向
-
-后续如果继续完善，可以考虑：
-
-- 增加登录和权限控制。
-- 增加数据库初始化完整脚本。
-- 将 `JdbcTemplate` 升级为 MyBatis Plus。
-- 增加分页查询和条件筛选。
-- 增加学生、课程、成绩的导入导出功能。
-- 增加表单校验和统一错误提示。
-- 增加单元测试和接口测试。
-- 增加 Docker Compose，一键启动 MySQL 和 Spring Boot。
-
-## 十二、总结
-
-这个项目目前已经从一个普通学生管理系统整理为结构更清晰的 WL 学生管理系统：
-
-- 后端接口可用。
-- 前端资源本地化。
-- 学生、成绩、专业、课程功能模块分离。
-- 数据库课程内容更接近中国高校常见课程设置。
-- GitHub 仓库中包含构建配置、迁移脚本和项目说明。
-
-它适合作为 Java Web、Spring Boot、数据库课程设计或个人练习项目继续扩展。
+目前不提供 QPS、延迟、缓存收益等性能结论；后续结论应随压测脚本、原始输出和运行环境一起提交。开发过程请查 Git 历史，README 只维护当前使用方式与已知边界。
