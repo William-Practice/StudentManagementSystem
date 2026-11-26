@@ -2,12 +2,13 @@
 
 基于 Spring Boot 3 的学生信息管理系统，覆盖学校、专业、课程、学生、成绩五类数据的查询与维护。前端为零构建的静态页面 + Tailwind CSS，由应用自身托管，克隆后无需额外的前端工具链。
 
-> 定位：教学演示与工程实践样本。数据规模为 41 所学校、9 个专业、52 门课程、15 名学生、1 条成绩，不面向生产负载设计。
+> 定位：教学演示与工程实践样本。数据规模为 41 所学校、9 个专业、52 门课程、15 名学生、365 条成绩，不面向生产负载设计。
 
 ## 功能
 
 - **学生管理**：列表、按学号/姓名搜索、新增、编辑、删除
-- **专业管理**：专业列表（含课程数与总学分），按专业查看课程明细
+- **专业管理**：专业列表（含课程数与总学分）、新增/修改/删除专业、按专业查看课程明细
+- **课程管理**：按专业挂靠新增/修改/删除课程
 - **成绩查询**：按学生聚合课程成绩，按学分加权计算总评与等级
 - **班级映射**：班级编号到中文名称的配置化映射，通过 `/api/classes` 下发
 
@@ -56,18 +57,29 @@ java -jar target/demoStu-0.0.1-SNAPSHOT.jar
 
 > 请使用 `127.0.0.1` 而非 `localhost`。在启用 IPv6 的系统上 `localhost` 可能解析到 `::1` 并命中其他服务，表现为"打开的页面不是本项目"。
 
+**5.（可选）一键自检**
+
+```bash
+DB_PASSWORD=your_password bash scripts/smoke.sh
+```
+
+脚本依次执行：建库 → 行数断言 → 构建 → 启动 → 五个接口回归 → 成绩完整性检查 → 清理进程，任一步失败即报出具体项。用于在没有人工看页面的情况下判断仓库是否仍处于可运行状态。
+
 ## 目录结构
 
 ```
+db/                   schema.sql、demo-data.sql
+scripts/              smoke.sh（一键自检）
 src/main/java/com/example/wry01/demostu
-├── controller      REST 接口
-├── Repository      JdbcTemplate 数据访问
-├── pojo            数据传输对象
-└── config          配置类
+├── controller        REST 接口
+├── Repository        JdbcTemplate 数据访问
+├── model             领域对象
+├── vo                视图对象
+└── config            配置类
 src/main/resources
 ├── application.yml
-├── db/             schema.sql、demo-data.sql
-└── static/         页面、前端脚本、样式
+├── application-bench.yml   压测专用 profile
+└── static/           页面、前端脚本、样式
 ```
 
 ## 接口
@@ -77,23 +89,36 @@ src/main/resources
 | GET | `/api/student` | 学生列表 |
 | GET | `/api/student/{studentId}` | 单个学生详情 |
 | POST | `/api/student` | 新增学生 |
+| PUT | `/api/student/{studentId}` | 修改学生 |
+| DELETE | `/api/student/{studentId}` | 删除学生 |
 | GET | `/api/classes` | 班级编号到名称的映射 |
 | GET | `/api/grades` | 学生成绩（含逐课明细） |
 | GET | `/api/majors` | 专业列表（含课程数、总学分） |
+| GET | `/api/majors/with-courses` | 专业列表 + 每个专业的课程明细（单次返回） |
 | GET | `/api/major/{id}/courses` | 指定专业的课程明细 |
 | POST | `/api/major` | 新增专业 |
+| PUT | `/api/major/{id}` | 修改专业 |
+| DELETE | `/api/major/{id}` | 删除专业 |
 | POST | `/api/course` | 新增课程 |
+| PUT | `/api/course/{id}` | 修改课程 |
+| DELETE | `/api/course/{id}` | 删除课程 |
+
+> `/api/majors/with-courses` 面向专业列表页：一次返回全部专业及其课程，避免前端对每个专业各发一次请求。原有的 `/api/major/{id}/courses` 保留，用于单个专业的按需加载。
 
 ## 数据模型
 
 | 表 | 主键 | 约束 | 说明 |
 | --- | --- | --- | --- |
 | `school` | `school_id` | — | 学校，编码采用教育部五位码；境外院校用 `INTL-00x` |
-| `major` | `majorId` (bigint, 自增) | — | 专业，含专业代码 |
-| `course` | `courseId` (varchar) | `majorId` → `major`，`ON DELETE SET NULL` | 课程；公共课 `majorId` 为空 |
+| `major` | `majorId` (bigint, 自增) | `majorCode` 唯一 | 专业，自增主键由数据库生成，不参与业务写入 |
+| `course` | `courseId` (varchar) | `majorId` → `major`，`ON DELETE SET NULL` | 课程；`majorId` 为空的课为公共必修或全校任选 |
 | `student_info` | `stuId` | `schoolId` → `school`（RESTRICT）、`majorId` → `major` | 学生信息，不含总评字段 |
 | `score` | `(stuId, courseId)` | `stuId` → `student_info`（CASCADE）、`courseId` → `course`（RESTRICT）、`CHECK 0 ≤ score ≤ 100` | 逐课成绩 |
 | `major_course` | `id` | — | 专业-课程关联表，当前未启用 |
+
+演示数据的成绩构成：专业课程 125 条（按学生专业挂靠，覆盖该专业全部活跃课程）+ 公共必修 210 条（15 名学生 × 14 门）+ 全校任选 30 条（每生 2 门），合计 365 条。分数由 `CRC32(学号+课程号)` 确定性生成，落在 60.0–100.0，重复导入结果一致（`INSERT IGNORE` + 唯一键保证幂等）。
+
+学生个人的课程数因此分档：专业有 11 门的为 27 门，专业有 5 门的为 21 门，专业有 1 门的为 17 门，专业有 4 门的为 20 门。
 
 ## Schema 改造
 
@@ -121,17 +146,18 @@ src/main/resources
 
 同一版本连续两轮 QPS 波动达 19.5%，远大于任何版本间的差异，因此本仓库**不做版本间性能比对**，上述数字仅作为当前实现的量级参考。瓶颈位于应用层序列化，而非数据库访问（单表 52 行、查询亚毫秒级、连接池已满）。
 
+专业列表页原先在渲染时对每个专业各请求一次课程明细，9 个专业即 9 条 SQL；改为 `/api/majors/with-courses` 后合并为 2 条（专业统计 + 课程分组），前端只发 1 个请求。这是查询次数的结构改进，未做量化收益宣称——原实现单次请求均在毫秒以内，本就不构成瓶颈。
+
 ## 已知局限与设计取舍
 
 以下问题已知且有意保留，属于演示项目刻意不做的范围：
 
 - **分页**：列表按单页返回，数据量下不足以反映分页性能
-- **成绩数据稀疏**：演示数据仅 1 条成绩，其余学生在成绩页显示"共 0 门课程"，属数据而非缺陷
-- **公共课归属**：24 门公共课的 `majorId` 为空，语义为"不归属任何专业"，由外键的 `ON DELETE SET NULL` 保证删除专业时不误删课程
+- **公共课归属**：24 门公共课/任选课的 `majorId` 为空，语义为"不归属任何专业"，由外键的 `ON DELETE SET NULL` 保证删除专业时不误删课程；课程列表页不展示它们，成绩页按 `score` 明细展示
 - **专业-课程为单值关联**：未启用 `major_course`，无法表达一门课属于多个专业
 - **重修不可表达**：`score` 主键为 `(stuId, courseId)`，同一门课重修会覆盖原成绩
 - **班级是配置维度**：班级名称来自 `application.yml`，不在数据库中
-- **N+1 查询**：一次专业页刷新会对每个专业各发一条查询
+- **唯一约束冲突返回 500**：新增专业时若 `majorCode` 重复，当前返回 500 而非 409，未做冲突提示
 - **部署形态**：单机单实例，未做缓存与连接池调优
 
 ## 第三方依赖
