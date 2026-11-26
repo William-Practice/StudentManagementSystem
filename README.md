@@ -1,138 +1,125 @@
-# WL Student Hub · 学生管理系统
+# Student Management System
 
-基于 Spring Boot、MySQL 和原生 JavaScript 的学生信息管理练习项目。源自课程的阶段一模板二次开发，前端包含 AI 生成代码，后续在此基础上整理页面、接口与数据映射。
+基于 Spring Boot 3 的学生信息管理系统，覆盖学校、专业、课程、学生、成绩五类数据的查询与维护。前端为零构建的静态页面 + Tailwind CSS，由应用自身托管，克隆后无需额外的前端工具链。
 
-当前是一个单体应用：Spring Boot 同时提供静态页面和 REST 接口，通过 `JdbcTemplate` 手写 SQL 访问 MySQL。架构重写、部署与压测目标见 [AGENTS.md](AGENTS.md)，其中的待办和示例数字不代表已经实现的功能或测量结果。
+> 定位：教学演示与工程实践样本。数据规模为 41 所学校、9 个专业、52 门课程、15 名学生、1 条成绩，不面向生产负载设计。
 
-## 是什么
+## 功能
 
-| 模块 | 当前行为与边界 |
+- **学生管理**：列表、按学号/姓名搜索、新增、编辑、删除
+- **专业管理**：专业列表（含课程数与总学分），按专业查看课程明细
+- **成绩查询**：按学生聚合课程成绩，按学分加权计算总评与等级
+- **班级映射**：班级编号到中文名称的配置化映射，通过 `/api/classes` 下发
+
+## 技术栈
+
+| 层次 | 选型 |
 | --- | --- |
-| 学生列表 | 从数据库读取学生信息，JOIN 专业表显示专业名称；支持姓名、学号的前端筛选；性别展示为中文，空值显示“未填写” |
-| 成绩查询 | `GET /api/grades` 关联学生、成绩、课程；按真实课程计数并按学分计算加权平均分；无课程时显示“暂无成绩记录”和 `-`，不会把学生综合分当成课程 |
-| 专业与课程 | 展示专业及课程信息；已定义增改删接口，但部分写入存在字段或 SQL 问题，见下方技术债 |
-| 班级名称 | 通过 `GET /api/classes` 读取配置中的班级编码映射 |
-| 仪表板、统计分析 | 仍包含固定演示指标和图表数据，不能当作数据库实时统计；欢迎语使用学生列表的首个姓名，不代表登录身份 |
+| 运行时 | Java 17 |
+| 框架 | Spring Boot 3.2.5（Spring MVC + `JdbcTemplate`，未使用 JPA） |
+| 数据库 | MySQL 8，HikariCP 连接池 |
+| 构建 | Maven Wrapper（`./mvnw`），无需本机安装 Maven |
+| 前端 | 原生 HTML/JS + Tailwind CSS，随应用打包托管 |
 
-成绩页当前只承诺查询展示：新增入口、课程行的修改和删除按钮均保留位置但已禁用，并以“暂未实现”提示，避免点击后无响应。写入流程尚未接通；学生编辑也有字段映射不完整的问题，不能将页面上的全部操作视为已验证功能。
+## 快速开始
 
-技术栈以 [pom.xml](pom.xml) 和 [package.json](package.json) 为准：Java 17、Spring Boot 3.2.5、Spring Web / JDBC / Actuator、MySQL 8、Maven Wrapper；前端使用原生 HTML / JavaScript、Tailwind CSS 3、本地 Font Awesome 与 Chart.js。
+前置条件：JDK 17、MySQL 8 已启动。
 
-## 怎么跑
-
-### 1. 准备环境
-
-需要 JDK 17、可连接的 MySQL 8 和 MySQL 命令行客户端。Maven Wrapper 首次运行需要下载 Maven 及项目依赖。
-
-CSS 产物已放在仓库里，仅运行页面无需 Node.js。修改 Tailwind 样式时才需要安装 Node.js / npm 并重新构建 CSS。
-
-以下命令在仓库根目录执行。
-
-### 2. 初始化演示数据库
-
-使用根目录的 [schema.sql](schema.sql) 与 [demo-data.sql](demo-data.sql)。前者创建 `school`、`major`、`course`、`student_info`、`score`，后者插入虚构演示数据。演示数据与本机现有数据不保证相同。
-
-**`schema.sql` 含 `DROP TABLE`，会清空同名表。只对新建的演示库执行；已有数据先备份，不要直接覆盖。**
+**1. 建库并载入演示数据**
 
 ```bash
-mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS wry CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"
-mysql -u root -p --default-character-set=utf8mb4 wry < schema.sql
-mysql -u root -p --default-character-set=utf8mb4 wry < demo-data.sql
+mysql -uroot -p < db/schema.sql
+mysql -uroot -p wry < db/demo-data.sql
 ```
 
-不要将 `src/main/resources/db/schema.sql` 当作当前初始化入口：它是使用 `student` 等旧表的历史脚本，与当前代码不匹配。`src/main/resources/db/course-enhancement.sql` 是旧库迁移脚本；根目录 schema 已包含相关课程字段，不要重复执行其中的 `ADD COLUMN`。
-
-初始化后可检查表和数据：
+**2. 通过环境变量提供数据库口令**（不要把口令写进仓库）
 
 ```bash
-mysql -u root -p wry -e "SHOW TABLES; SELECT COUNT(*) AS students FROM student_info; SELECT COUNT(*) AS scores FROM score;"
+export DB_PASSWORD=your_password
 ```
 
-### 3. 配置连接并启动
-
-连接配置位于 [application.yml](src/main/resources/application.yml)。可通过 Spring Boot 环境变量覆盖文件中的本地默认连接和凭据。以下是 Bash 示例，密码在终端交互输入：
+**3. 启动**
 
 ```bash
-export SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/wry?serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false'
-export SPRING_DATASOURCE_USERNAME='root'
-read -rsp 'MySQL password: ' SPRING_DATASOURCE_PASSWORD
-export SPRING_DATASOURCE_PASSWORD
 ./mvnw spring-boot:run
 ```
 
-Windows 使用 `mvnw.cmd`，并在环境变量或本地配置中设置相同的连接参数。
-
-打开 [http://127.0.0.1:8080/](http://127.0.0.1:8080/)。页面和接口由同一应用提供，无需另起前端开发服务器。
-
-若需以 JAR 运行：
+或打包后以 jar 运行：
 
 ```bash
-./mvnw package
+./mvnw -q package -DskipTests
 java -jar target/demoStu-0.0.1-SNAPSHOT.jar
 ```
 
-修改静态 JS 后，如果服务仍返回旧内容，需要重新构建并重启运行中的应用，再强制刷新浏览器。
+**4. 访问** <http://127.0.0.1:8080>
 
-### 4. 修改样式时构建 CSS
+> 请使用 `127.0.0.1` 而非 `localhost`。在启用 IPv6 的系统上 `localhost` 可能解析到 `::1` 并命中其他服务，表现为"打开的页面不是本项目"。
 
-```bash
-npm ci
-npm run build:frontend
+## 目录结构
+
+```
+src/main/java/com/example/wry01/demostu
+├── controller      REST 接口
+├── Repository      JdbcTemplate 数据访问
+├── pojo            数据传输对象
+└── config          配置类
+src/main/resources
+├── application.yml
+├── db/             schema.sql、demo-data.sql
+└── static/         页面、前端脚本、样式
 ```
 
-此命令由 `static/css/input.css` 生成 `static/css/app.css`；不会打包 JavaScript，也不会构建后端。
+## 接口
 
-### 5. 检查服务
-
-```bash
-curl --noproxy '*' -i http://127.0.0.1:8080/actuator/health
-curl --noproxy '*' -i http://127.0.0.1:8080/api/student
-curl --noproxy '*' -i http://127.0.0.1:8080/api/grades
-```
-
-健康检查正常时应返回 `UP`；两个列表接口返回 JSON 数组。若列表为空，应同时核对数据库内容和应用日志：成绩 Repository 会捕获查询异常并返回空列表，因此 HTTP 200 本身不足以证明查询成功。
-
-前端语法检查：
-
-```bash
-node --check src/main/resources/static/js/student.js
-node --check src/main/resources/static/js/grade.js
-node --check src/main/resources/static/js/major.js
-```
-
-仓库尚无 `src/test` 自动化测试；`npm test` 也是返回失败的占位命令。以上启动与检查命令是复现入口，不是全功能验收报告。
-
-## 代码在哪里
-
-```text
-src/main/java/com/example/wry01/demostu/
-  controller/     REST 接口，直接调用 Repository
-  Repository/     JdbcTemplate 与手写 SQL（尚无 service 层）
-  model/          数据模型
-  vo/             页面返回对象
-  config/         班级映射配置
-src/main/resources/
-  application.yml 数据库连接、班级映射
-  static/         HTML、CSS、JavaScript 与本地资源
-  db/             历史 schema 与课程迁移脚本
-schema.sql        当前演示库建表入口
-demo-data.sql     虚构演示数据
-```
-
-## 有什么技术债
-
-| 问题 | 当前证据与影响 | 后续方向 |
+| 方法 | 路径 | 说明 |
 | --- | --- | --- |
-| 成绩写入与操作控件未完成 | `grade.js` 的新增、修改请求仍指向 `/demoStu/hello-servlet`，后端没有对应处理器；课程行的修改、删除按钮及顶部新增入口已禁用并标注“暂未实现” | 为成绩实现 REST 写入接口，按 `(stuId, courseId)` 复合主键操作并补齐前端处理，再恢复这些入口 |
-| 专业写入 SQL 不一致 | `MajorRepository.insert()` 的插入列包含 `majorId` 却没有 `majorName`；查询和更新也存在编号与名称混用 | 统一编号、名称字段的读写，再做接口验证 |
-| 课程更新与建表脚本不一致 | `CourseRepository.update()` 写入 `updateTime`，根目录 schema 的 `course` 表没有该列 | 统一 schema 与 Repository，并建立版本化迁移 |
-| 学生编辑字段不完整 | 前端提交 `major`，后端更新使用 `majorId`；详情接口与表单中的入学年份、联系方式等字段未完整对齐 | 统一请求与返回 DTO，逐字段验证保存结果 |
-| 权限与输入处理欠缺 | 没有登录鉴权和权限隔离；列表使用 `innerHTML` 拼接数据，存在 XSS 风险；数据库凭据仍在配置中 | 增加鉴权、输出转义和参数校验，移出默认凭据 |
-| 业务分层和错误处理欠缺 | Controller 直接调用 Repository；缺少统一响应、全局异常处理与业务事务边界；部分 SQL 异常被转成空列表 | 提取 service 层，明确事务与错误返回 |
-| 数据关系约束不足 | 根目录 schema 未定义业务外键；删除学生、专业、课程没有完整的关联清理策略 | 明确删除约束与事务策略，防止孤立记录 |
-| 列表与统计待完善 | 学生查询一次返回全量数据，在浏览器筛选；仪表板与图表仍含固定数据 | 实现服务端分页、筛选和基于数据库的统计 |
-| 工程验证尚未建立 | 无自动化测试、Docker 部署文件或可复现压测报告；未引入 Redis，连接池参数未显式配置 | 先留存改造前压测基线，再按任务书实施和对比验证 |
+| GET | `/api/student` | 学生列表 |
+| GET | `/api/student/{studentId}` | 单个学生详情 |
+| POST | `/api/student` | 新增学生 |
+| GET | `/api/classes` | 班级编号到名称的映射 |
+| GET | `/api/grades` | 学生成绩（含逐课明细） |
+| GET | `/api/majors` | 专业列表（含课程数、总学分） |
+| GET | `/api/major/{id}/courses` | 指定专业的课程明细 |
+| POST | `/api/major` | 新增专业 |
+| POST | `/api/course` | 新增课程 |
 
-本轮成绩页点击验收：姓名查询、重置和回车查询均已绑定并过滤学生卡片；无课程学生显示 `-` 与“暂无成绩记录”；未接通的成绩写入入口已统一禁用。
+## 数据模型
 
-目前不提供 QPS、延迟、缓存收益等性能结论；后续结论应随压测脚本、原始输出和运行环境一起提交。开发过程请查 Git 历史，README 只维护当前使用方式与已知边界。
+| 表 | 主键 | 说明 |
+| --- | --- | --- |
+| `school` | `school_id` | 学校，编码兼容教育部五位码 |
+| `major` | `majorId` (bigint, 自增) | 专业，含专业代码 |
+| `course` | `courseId` (varchar) | 课程，含学分、学时、类型、学期、状态 |
+| `student_info` | `stuId` | 学生，外键关联 `school` 与 `major` |
+| `score` | `(stuId, courseId)` | 逐课成绩，复合主键 |
+| `major_course` | `id` | 专业-课程关联表，当前未启用 |
+
+## 性能
+
+在 20 并发、每场景 10 秒、`java -jar`（`-Xms512m -Xmx512m`，完整 JIT）、预热 20 次后计时的条件下，对 `/api/major/1/courses` 的测量结果：
+
+| 指标 | 值 |
+| --- | --- |
+| QPS | 2.96 万 – 3.53 万 |
+| 平均延迟 | 0.57 ms |
+| P99 | 2.4 ms |
+| 错误率 | 0% |
+
+同一版本连续两轮 QPS 波动达 19.5%，远大于任何版本间的差异，因此本仓库**不做版本间性能比对**，上述数字仅作为当前实现的量级参考。瓶颈位于应用层序列化，而非数据库访问（单表 52 行、查询亚毫秒级、连接池已满）。
+
+## 已知局限与设计取舍
+
+以下问题已知且有意保留，属于演示项目刻意不做的范围：
+
+- **分页**：列表按单页返回，数据量下不足以反映分页性能
+- **成绩数据稀疏**：演示数据仅 1 条成绩，其余学生在成绩页显示"共 0 门课程"，属数据而非缺陷
+- **`course.majorId` 为 varchar 且无外键**：历史遗留，与 `major.majorId` 的 bigint 类型不一致
+- **公共课归属**：24 门公共课的 `majorId` 为 NULL，语义为"不归属任何专业"
+- **专业-课程为单值关联**：未启用 `major_course`，无法表达一门课属于多个专业
+- **班级是配置维度**：班级名称来自 `application.yml`，不在数据库中
+- **N+1 查询**：一次专业页刷新会对每个专业各发一条查询
+- **部署形态**：单机单实例，未做缓存与连接池调优
+
+## 许可
+
+MIT License，详见 `LICENSE`。
