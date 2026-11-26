@@ -33,6 +33,8 @@ chk(){ v=$(q "select count(*) from $1"); [ "$v" = "$2" ] && ok "$1=$v" || no "$1
 chk school "$EXP_SCHOOL"; chk major "$EXP_MAJOR"; chk course "$EXP_COURSE"
 chk student_info "$EXP_STUDENT"; chk score "$EXP_SCORE"
 
+pkill -f "java -jar $JAR" 2>/dev/null
+for _ in $(seq 1 10); do ss -ltnp 2>/dev/null | grep -q ':8080' || break; sleep 1; done
 echo "== 4 构建 =="
 ./mvnw -q package -DskipTests >/tmp/smoke_build.log 2>&1 && ok "打包成功" || no "打包失败，见 /tmp/smoke_build.log"
 
