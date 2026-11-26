@@ -2,13 +2,17 @@
 --     mysql -uroot -p"${DB_PASSWORD}" < wry_clean.sql
 --
 -- 数据来源：2026-11-25 从 Windows 端原始 MySQL 备份（wry 库）导出并整理。
--- 相比原始备份改了三处：
+-- 相比原始备份改了以下结构问题：
 --   1. 学校编码全部换成教育部《全国普通高等学校名单》里的真实五位码（原备份里 42 条只有 7 条对）。
 --   2. 16 所境外高校改用 INTL-001~INTL-016 编号，不再占用 10055/10056 这两个中国高校码。
 --   3. school_fk 外键由 ON DELETE CASCADE 改为 RESTRICT，删学校不再连带删除学生。
+--   4. course.majorId 与 major.majorId 统一为 BIGINT 并建立外键。
+--   5. 总评不再冗余存储于 student_info.stuScore，由 score 明细按学分聚合。
+--   6. 删除学生时级联删除 score，score 分数增加 0-100 CHECK。
+--   7. 真实脚本中显式指定的文本列统一使用 utf8mb4_0900_ai_ci。
 --
 -- 学生信息已脱敏：姓名替换为学生01-学生15、学号 2023001-2023015、
--- 邮箱/电话/生日/民族全部置空。学校、专业、课程、分数结构原样保留。
+-- 邮箱/电话/生日/民族全部置空。学校、专业、课程、分数基础数据保留，约束按上面的修订落盘。
 -- 可安全用于公开仓库的初始化数据。
 
 CREATE DATABASE IF NOT EXISTS wry
@@ -30,14 +34,14 @@ DROP TABLE IF EXISTS school;
 -- 1. 专业管理表
 CREATE TABLE `major` (
   `majorId` bigint NOT NULL AUTO_INCREMENT,
-  `majorName` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '专业名称',
-  `majorCode` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '专业代码',
-  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci COMMENT '专业描述',
+  `majorName` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '专业名称',
+  `majorCode` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT '专业代码',
+  `description` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci COMMENT '专业描述',
   `createTime` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `updateTime` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
   PRIMARY KEY (`majorId`),
   UNIQUE KEY `majorCode` (`majorCode`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='专业管理表';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='专业管理表';
 
 -- 2. 学校表
 CREATE TABLE `school` (
@@ -50,7 +54,6 @@ CREATE TABLE `school` (
 CREATE TABLE `student_info` (
   `stuId` varchar(20) NOT NULL COMMENT '学号，主键',
   `stuName` varchar(50) NOT NULL COMMENT '学生姓名',
-  `stuScore` decimal(5,2) DEFAULT NULL COMMENT '学生分数',
   `schoolId` varchar(100) DEFAULT NULL COMMENT '学校编号，外键',
   `age` int DEFAULT NULL,
   `gender` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL,
@@ -82,8 +85,10 @@ CREATE TABLE `course` (
   `status` varchar(20) DEFAULT 'active' COMMENT '课程状态：active活跃中pending待开课closed已结课',
   `createTime` datetime DEFAULT CURRENT_TIMESTAMP,
   `updateTime` datetime DEFAULT CURRENT_TIMESTAMP,
-  `majorId` varchar(255) DEFAULT NULL,
-  PRIMARY KEY (`courseId`)
+  `majorId` bigint DEFAULT NULL COMMENT '所属专业，公共课为 NULL',
+  PRIMARY KEY (`courseId`),
+  KEY `course_majorId` (`majorId`),
+  CONSTRAINT `course_major_fk` FOREIGN KEY (`majorId`) REFERENCES `major` (`majorId`) ON DELETE SET NULL ON UPDATE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- 5. 专业课程关联表（当前为空，代码里未见调用）
@@ -103,8 +108,9 @@ CREATE TABLE `score` (
   `grade` varchar(10) DEFAULT NULL COMMENT '等级',
   PRIMARY KEY (`stuId`,`courseId`),
   KEY `course_id` (`courseId`),
-  CONSTRAINT `score_ibfk_1` FOREIGN KEY (`stuId`) REFERENCES `student_info` (`stuId`),
-  CONSTRAINT `score_ibfk_2` FOREIGN KEY (`courseId`) REFERENCES `course` (`courseId`)
+  CONSTRAINT `score_ibfk_1` FOREIGN KEY (`stuId`) REFERENCES `student_info` (`stuId`) ON DELETE CASCADE ON UPDATE RESTRICT,
+  CONSTRAINT `score_ibfk_2` FOREIGN KEY (`courseId`) REFERENCES `course` (`courseId`) ON DELETE RESTRICT ON UPDATE RESTRICT,
+  CONSTRAINT `score_range_chk` CHECK (`score` IS NULL OR (`score` >= 0 AND `score` <= 100))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='学生成绩表';
 
 SET FOREIGN_KEY_CHECKS = 1;
@@ -210,21 +216,24 @@ INSERT INTO `course` VALUES ('9007','创业基础','9007',1.5,24,'elective','ele
 INSERT INTO `course` VALUES ('9008','职业规划','9008',1.0,16,'elective','elective',1,'active','2026-01-31 17:47:17','2026-01-31 17:47:17',NULL);
 INSERT INTO `course` VALUES ('9009','文学鉴赏','9009',2.0,32,'elective','elective',1,'active','2026-01-31 17:47:17','2026-01-31 17:47:17',NULL);
 INSERT INTO `course` VALUES ('9010','哲学导论','9010',2.0,32,'elective','elective',1,'active','2026-01-31 17:47:17','2026-01-31 17:47:17',NULL);
-INSERT INTO `student_info` VALUES ('2023001','学生01',95.00,'10361',22,NULL,1,NULL,NULL,NULL,NULL,NULL,'2023',NULL);
-INSERT INTO `student_info` VALUES ('2023002','学生02',96.00,'10346',22,NULL,1,'class1',NULL,NULL,NULL,NULL,'2023',NULL);
-INSERT INTO `student_info` VALUES ('2023003','学生03',98.00,'10001',23,NULL,1,'class1',NULL,NULL,NULL,NULL,'2023',NULL);
-INSERT INTO `student_info` VALUES ('2023004','学生04',99.90,'INTL-001',22,NULL,1,'class1',NULL,NULL,NULL,NULL,'2023',NULL);
-INSERT INTO `student_info` VALUES ('2023005','学生05',99.85,'INTL-002',22,NULL,1,NULL,NULL,NULL,NULL,NULL,'2023',NULL);
-INSERT INTO `student_info` VALUES ('2023006','学生06',99.00,'INTL-001',21,NULL,1,'class1',NULL,NULL,NULL,NULL,'2023',NULL);
-INSERT INTO `student_info` VALUES ('2023007','学生07',NULL,'10360',22,'male',1,'class1',NULL,NULL,NULL,NULL,'2023',NULL);
-INSERT INTO `student_info` VALUES ('2023008','学生08',88.00,'10361',25,'male',1,'class1',NULL,NULL,NULL,NULL,'2023',NULL);
-INSERT INTO `student_info` VALUES ('2023009','学生09',89.00,'10300',24,NULL,1,'class1',NULL,NULL,NULL,NULL,'2023',NULL);
-INSERT INTO `student_info` VALUES ('2023010','学生10',92.00,'10357',23,NULL,1,'class1',NULL,NULL,NULL,NULL,'2023',NULL);
-INSERT INTO `student_info` VALUES ('2023011','学生11',94.00,'10357',22,'female',2,'class2',NULL,NULL,NULL,NULL,'2023',NULL);
-INSERT INTO `student_info` VALUES ('2023012','学生12',95.00,'10357',21,'male',5,'class5',NULL,NULL,NULL,NULL,'2023',NULL);
-INSERT INTO `student_info` VALUES ('2023013','学生13',NULL,'10361',22,'male',3,'class3',NULL,NULL,NULL,NULL,'2021','5');
-INSERT INTO `student_info` VALUES ('2023014','学生14',NULL,'10361',22,'male',3,'class5',NULL,NULL,NULL,NULL,'2021','4');
-INSERT INTO `student_info` VALUES ('2023015','学生15',NULL,'10361',22,'male',5,'class2',NULL,NULL,NULL,NULL,'2020','5');
+INSERT INTO `student_info`
+(`stuId`, `stuName`, `schoolId`, `age`, `gender`, `majorId`, `class`,
+ `email`, `ethnicity`, `phone`, `birthDate`, `enrollment_year`, `education_system`) VALUES
+('2023001','学生01','10361',22,NULL,1,NULL,NULL,NULL,NULL,NULL,'2023',NULL),
+('2023002','学生02','10346',22,NULL,1,'class1',NULL,NULL,NULL,NULL,'2023',NULL),
+('2023003','学生03','10001',23,NULL,1,'class1',NULL,NULL,NULL,NULL,'2023',NULL),
+('2023004','学生04','INTL-001',22,NULL,1,'class1',NULL,NULL,NULL,NULL,'2023',NULL),
+('2023005','学生05','INTL-002',22,NULL,1,NULL,NULL,NULL,NULL,NULL,'2023',NULL),
+('2023006','学生06','INTL-001',21,NULL,1,'class1',NULL,NULL,NULL,NULL,'2023',NULL),
+('2023007','学生07','10360',22,'male',1,'class1',NULL,NULL,NULL,NULL,'2023',NULL),
+('2023008','学生08','10361',25,'male',1,'class1',NULL,NULL,NULL,NULL,'2023',NULL),
+('2023009','学生09','10300',24,NULL,1,'class1',NULL,NULL,NULL,NULL,'2023',NULL),
+('2023010','学生10','10357',23,NULL,1,'class1',NULL,NULL,NULL,NULL,'2023',NULL),
+('2023011','学生11','10357',22,'female',2,'class2',NULL,NULL,NULL,NULL,'2023',NULL),
+('2023012','学生12','10357',21,'male',5,'class5',NULL,NULL,NULL,NULL,'2023',NULL),
+('2023013','学生13','10361',22,'male',3,'class3',NULL,NULL,NULL,NULL,'2021','5'),
+('2023014','学生14','10361',22,'male',3,'class5',NULL,NULL,NULL,NULL,'2021','4'),
+('2023015','学生15','10361',22,'male',5,'class2',NULL,NULL,NULL,NULL,'2020','5');
 INSERT INTO `score` VALUES ('2023002','0002',99,'A');
 -- 
 

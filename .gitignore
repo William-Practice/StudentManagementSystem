@@ -45,3 +45,6 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# 本地压测产物
+bench/
