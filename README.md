@@ -85,18 +85,31 @@ src/main/resources
 
 ## 数据模型
 
-| 表 | 主键 | 说明 |
-| --- | --- | --- |
-| `school` | `school_id` | 学校，编码兼容教育部五位码 |
-| `major` | `majorId` (bigint, 自增) | 专业，含专业代码 |
-| `course` | `courseId` (varchar) | 课程，含学分、学时、类型、学期、状态 |
-| `student_info` | `stuId` | 学生，外键关联 `school` 与 `major` |
-| `score` | `(stuId, courseId)` | 逐课成绩，复合主键 |
-| `major_course` | `id` | 专业-课程关联表，当前未启用 |
+| 表 | 主键 | 约束 | 说明 |
+| --- | --- | --- | --- |
+| `school` | `school_id` | — | 学校，编码采用教育部五位码；境外院校用 `INTL-00x` |
+| `major` | `majorId` (bigint, 自增) | — | 专业，含专业代码 |
+| `course` | `courseId` (varchar) | `majorId` → `major`，`ON DELETE SET NULL` | 课程；公共课 `majorId` 为空 |
+| `student_info` | `stuId` | `schoolId` → `school`（RESTRICT）、`majorId` → `major` | 学生信息，不含总评字段 |
+| `score` | `(stuId, courseId)` | `stuId` → `student_info`（CASCADE）、`courseId` → `course`（RESTRICT）、`CHECK 0 ≤ score ≤ 100` | 逐课成绩 |
+| `major_course` | `id` | — | 专业-课程关联表，当前未启用 |
+
+## Schema 改造
+
+建表脚本基于一份历史备份重建，重建时修正了七处结构问题。其中四处是有意为之的设计决定：
+
+| 改动 | 理由 |
+| --- | --- |
+| `course.majorId` 由 `varchar(255)` 统一为 `BIGINT` 并建外键，`ON DELETE SET NULL` | 原结构无外键，任意脏值可写入，且字符串与数字比较导致索引失效。删专业时置空而非连带删课：公共课本就不归属任何专业 |
+| 移除 `student_info.stuScore`，总评由 `score` 明细按学分聚合 | 同一事实存两处必然漂移——历史数据中已出现库内 95.00 与接口返回 null 不一致。聚合值随明细自动正确，不存在第二真相 |
+| `score` 增加 `CHECK (0 ≤ score ≤ 100)`，学生-成绩外键改 `ON DELETE CASCADE` | 成绩是学生的从属数据，没有独立生命周期；分数越界属非法状态，应在写入时拒绝而不是事后清洗 |
+| 全库统一 `utf8mb4_0900_ai_ci` | 原脚本同一张表内混用 `unicode_ci` 与 `0900_ai_ci`，跨列比较可能触发 Illegal mix of collations，且无法走索引 |
+
+另有三处属数据层面修正，不涉及结构：学校编码替换为教育部真实五位码（原备份 42 条中仅 7 条正确）；16 所境外高校改用 `INTL-001`–`INTL-016`，不再占用国内高校编码；学生个人信息脱敏，姓名与学号替换为编号、联系方式与身份类字段置空。
 
 ## 性能
 
-在 20 并发、每场景 10 秒、`java -jar`（`-Xms512m -Xmx512m`，完整 JIT）、预热 20 次后计时的条件下，对 `/api/major/1/courses` 的测量结果：
+测量条件：20 并发、每场景 10 秒、`java -jar`（`-Xms512m -Xmx512m`，完整 JIT）、启用 `bench` profile（日志级别 `warn`、连接池 20/20）、预热 20 次且**确认连接池已长满 20 条后再开始计时**。被测端点：`/api/major/1/courses`。
 
 | 指标 | 值 |
 | --- | --- |
@@ -113,9 +126,9 @@ src/main/resources
 
 - **分页**：列表按单页返回，数据量下不足以反映分页性能
 - **成绩数据稀疏**：演示数据仅 1 条成绩，其余学生在成绩页显示"共 0 门课程"，属数据而非缺陷
-- **`course.majorId` 为 varchar 且无外键**：历史遗留，与 `major.majorId` 的 bigint 类型不一致
-- **公共课归属**：24 门公共课的 `majorId` 为 NULL，语义为"不归属任何专业"
+- **公共课归属**：24 门公共课的 `majorId` 为空，语义为"不归属任何专业"，由外键的 `ON DELETE SET NULL` 保证删除专业时不误删课程
 - **专业-课程为单值关联**：未启用 `major_course`，无法表达一门课属于多个专业
+- **重修不可表达**：`score` 主键为 `(stuId, courseId)`，同一门课重修会覆盖原成绩
 - **班级是配置维度**：班级名称来自 `application.yml`，不在数据库中
 - **N+1 查询**：一次专业页刷新会对每个专业各发一条查询
 - **部署形态**：单机单实例，未做缓存与连接池调优

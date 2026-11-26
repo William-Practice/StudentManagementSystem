@@ -1,0 +1,23 @@
+# 压测专用配置（profile: bench）
+#
+# 用途：仅用于本地基准测试，不用于日常运行与生产环境。
+# 启用方式：
+#   java -jar target/demoStu-0.0.1-SNAPSHOT.jar --spring.profiles.active=bench
+#   ./mvnw spring-boot:run -Dspring-boot.run.profiles=bench
+#
+# 两点说明：
+# 1. 日志压到 warn，是为了排除 com.example.wry01.demostu 每个请求写十几行同步日志的 I/O 开销。
+#    这些日志本身是 INFO 级别，压测时若保留，测到的是日志吞吐而不是数据库访问。
+# 2. 连接池固定 20/20，与压测并发数一致，避免连接池在采样窗口内按需扩容造成 P99 抖动。
+#    日常运行不要启用本 profile：20 条常驻连接对小流量场景是浪费。
+
+logging:
+  level:
+    com.example.wry01.demostu: warn
+
+spring:
+  datasource:
+    hikari:
+      minimum-idle: 20
+      maximum-pool-size: 20
+#

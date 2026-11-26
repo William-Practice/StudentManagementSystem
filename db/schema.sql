@@ -1,5 +1,5 @@
 -- WL Student Hub 初始化脚本（编码已校正版）
---     mysql -uroot -p"${DB_PASSWORD}" < wry_clean.sql
+--     mysql -uroot -p < db/schema.sql
 --
 -- 数据来源：2026-11-25 从 Windows 端原始 MySQL 备份（wry 库）导出并整理。
 -- 相比原始备份改了以下结构问题：
