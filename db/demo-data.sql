@@ -89,3 +89,28 @@ INSERT INTO `score` (`stuId`, `courseId`, `score`, `grade`) VALUES
 ('2023006', '5001', 84.0, 'B'),
 ('2023006', '5002', 82.0, 'B');
 -- 
+
+-- ============================================================
+-- 公共课与任选课的成绩示例
+-- 约定：course.majorId IS NULL 表示该课不归属任何专业，
+--       即全校公共必修（courseType='public'）或全校任选（'elective'）。
+-- 公共必修：全员修读；任选：每生固定 2 门。
+-- 分数由 CRC32 确定性生成（60.0–100.0），幂等可重跑。
+-- ============================================================
+INSERT IGNORE INTO score (stuId, courseId, score, grade)
+SELECT s.stuId, c.courseId,
+       ROUND(60 + (CRC32(CONCAT('pub', s.stuId, c.courseId)) % 401) / 10, 1), NULL
+FROM student_info s
+JOIN course c ON c.majorId IS NULL AND c.courseType = 'public' AND c.status = 'active';
+
+INSERT IGNORE INTO score (stuId, courseId, score, grade)
+SELECT x.stuId, x.courseId,
+       ROUND(60 + (CRC32(CONCAT('ele', x.stuId, x.courseId)) % 401) / 10, 1), NULL
+FROM (
+  SELECT s.stuId, c.courseId,
+         ROW_NUMBER() OVER (PARTITION BY s.stuId
+                            ORDER BY CRC32(CONCAT(s.stuId, c.courseId))) rn
+  FROM student_info s
+  JOIN course c ON c.majorId IS NULL AND c.courseType = 'elective' AND c.status = 'active'
+) x
+WHERE x.rn <= 2;
