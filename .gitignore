@@ -48,3 +48,7 @@ build/
 
 # 本地压测产物
 bench/
+
+# 内部协作指令，不对外
+AGENTS.md
+CLAUDE.md
