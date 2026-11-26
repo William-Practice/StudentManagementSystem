@@ -4,6 +4,7 @@ import com.example.wry01.demostu.Repository.MajorRepository;
 import com.example.wry01.demostu.Repository.CourseRepository;
 import com.example.wry01.demostu.model.MajorPOJO;
 import com.example.wry01.demostu.model.CoursePOJO;
+import com.example.wry01.demostu.vo.MajorVO;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.http.HttpStatus;
@@ -53,6 +54,24 @@ public class MajorController {
     // 新增专业
     // POST /api/major
     // ===============================
+    @GetMapping("/majors/with-courses")
+    public ResponseEntity<?> listMajorsWithCourses() {
+        List<MajorVO> majors = majorRepository.findAllWithStats();
+        java.util.Map<String, List<CoursePOJO>> grouped = courseRepository.findAllGroupedByMajor();
+        List<java.util.Map<String, Object>> out = majors.stream().map(m -> {
+            java.util.Map<String, Object> row = new java.util.LinkedHashMap<>();
+            row.put("majorId", m.getMajorId());
+            row.put("majorName", m.getMajorName());
+            row.put("majorCode", m.getMajorCode());
+            row.put("courseCount", m.getCourseCount());
+            row.put("totalCredit", m.getTotalCredit());
+            row.put("courses", grouped.getOrDefault(String.valueOf(m.getMajorId()),
+                    java.util.Collections.emptyList()));
+            return row;
+        }).toList();
+        return ResponseEntity.ok(out);
+    }
+
     @PostMapping("/major")
     public ResponseEntity<?> addMajor(@RequestBody MajorPOJO major) {
 

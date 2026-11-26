@@ -18,7 +18,6 @@ public class CourseRepository {
     }
 
     public List<CoursePOJO> findByMajorId(String majorId) {
-        // 兼容不同数据库/列命名（camelCase / snake_case 等），先以 map 方式读取再做容错映射
         String sql = """
             SELECT courseId, majorId, courseName, courseCode, credit, `hour`, status, courseType, courseNature, semester, createTime
             FROM course
@@ -27,61 +26,87 @@ public class CourseRepository {
         """;
 
         List<java.util.Map<String, Object>> rows = jdbcTemplate.queryForList(sql, majorId);
-
-        // 如果有数据，打印列名，方便排查
         if (!rows.isEmpty()) {
-            logger.info("course row keys: {}", rows.get(0).keySet());
+            logger.debug("course row keys: {}", rows.get(0).keySet());
         }
 
         java.util.List<CoursePOJO> result = new java.util.ArrayList<>();
-
         for (java.util.Map<String, Object> row : rows) {
-            String courseId = getFirstString(row, "courseId", "course_id", "courseid");
-            String mId = getFirstString(row, "majorId", "major_id", "majorid");
-            String courseName = getFirstString(row, "courseName", "course_name", "coursename");
-            String courseCode = getFirstString(row, "courseCode", "course_code", "coursecode");
-            Double credit = getFirstDouble(row, "credit", "credits");
-            Integer hours = null;
-            // 数据库列可能命名为 `hour` 或 `hours`，兼容多种命名
-            Object hoursObj = getFirstObject(row, "hour", "hours", "class_hours", "classHours");
-            if (hoursObj != null) {
-                try {
-                    if (hoursObj instanceof Number) hours = ((Number) hoursObj).intValue();
-                    else hours = Integer.parseInt(hoursObj.toString());
-                } catch (Exception ignored) {}
-            }
-            String status = getFirstString(row, "status", "course_status", "status_code");
-            String courseType = getFirstString(row, "courseType", "course_type", "coursetype");
-            String courseNature = getFirstString(row, "courseNature", "course_nature", "coursenature");
-            Integer semester = getFirstInteger(row, "semester", "term");
-            java.time.LocalDateTime createTime = null;
-            Object ct = getFirstObject(row, "createTime", "create_time", "createtime");
-            if (ct instanceof java.sql.Timestamp) {
-                createTime = ((java.sql.Timestamp) ct).toLocalDateTime();
-            } else if (ct instanceof java.time.LocalDateTime) {
-                createTime = (java.time.LocalDateTime) ct;
-            } else if (ct != null) {
-                try {
-                    createTime = java.time.LocalDateTime.parse(ct.toString());
-                } catch (Exception ignored) {}
-            }
+            result.add(mapRow(row));
+        }
+        return result;
+    }
 
-                result.add(new CoursePOJO(
-                    courseId,
-                    mId,
-                    courseName,
-                    courseCode,
-                    credit,
-                    hours,
-                    status,
-                    courseType,
-                    courseNature,
-                    semester,
-                    createTime
-                ));
+    /**
+     * 一次查出全部活跃课程，按 majorId 分组返回。
+     * 供专业列表页使用，避免前端对每个专业逐个请求造成 N+1。
+     */
+    public java.util.Map<String, List<CoursePOJO>> findAllGroupedByMajor() {
+        String sql = """
+            SELECT courseId, majorId, courseName, courseCode, credit, `hour`, status, courseType, courseNature, semester, createTime
+            FROM course
+            WHERE majorId IS NOT NULL AND status = 'active'
+            ORDER BY majorId, createTime DESC
+        """;
+
+        java.util.Map<String, List<CoursePOJO>> grouped = new java.util.LinkedHashMap<>();
+        for (java.util.Map<String, Object> row : jdbcTemplate.queryForList(sql)) {
+            CoursePOJO course = mapRow(row);
+            grouped.computeIfAbsent(course.getMajorId(), k -> new java.util.ArrayList<>()).add(course);
+        }
+        return grouped;
+    }
+
+    /**
+     * 把一行 SQL 结果映射成 CoursePOJO。
+     * 列名兼容 camelCase / snake_case，避免换库或改列名时整表取不到数据。
+     */
+    private CoursePOJO mapRow(java.util.Map<String, Object> row) {
+        String courseId = getFirstString(row, "courseId", "course_id", "courseid");
+        String majorId = getFirstString(row, "majorId", "major_id", "majorid");
+        String courseName = getFirstString(row, "courseName", "course_name", "coursename");
+        String courseCode = getFirstString(row, "courseCode", "course_code", "coursecode");
+        Double credit = getFirstDouble(row, "credit", "credits");
+
+        Integer hours = null;
+        Object hoursObj = getFirstObject(row, "hour", "hours", "class_hours", "classHours");
+        if (hoursObj != null) {
+            try {
+                if (hoursObj instanceof Number) hours = ((Number) hoursObj).intValue();
+                else hours = Integer.parseInt(hoursObj.toString());
+            } catch (Exception ignored) {}
         }
 
-        return result;
+        String status = getFirstString(row, "status", "course_status", "status_code");
+        String courseType = getFirstString(row, "courseType", "course_type", "coursetype");
+        String courseNature = getFirstString(row, "courseNature", "course_nature", "coursenature");
+        Integer semester = getFirstInteger(row, "semester", "term");
+
+        java.time.LocalDateTime createTime = null;
+        Object ct = getFirstObject(row, "createTime", "create_time", "createtime");
+        if (ct instanceof java.sql.Timestamp) {
+            createTime = ((java.sql.Timestamp) ct).toLocalDateTime();
+        } else if (ct instanceof java.time.LocalDateTime) {
+            createTime = (java.time.LocalDateTime) ct;
+        } else if (ct != null) {
+            try {
+                createTime = java.time.LocalDateTime.parse(ct.toString());
+            } catch (Exception ignored) {}
+        }
+
+        return new CoursePOJO(
+                courseId,
+                majorId,
+                courseName,
+                courseCode,
+                credit,
+                hours,
+                status,
+                courseType,
+                courseNature,
+                semester,
+                createTime
+        );
     }
 
     // 辅助方法：从 map 中尝试多个可能的键并返回第一个非空字符串

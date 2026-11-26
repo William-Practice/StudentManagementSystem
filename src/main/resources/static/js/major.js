@@ -4,10 +4,11 @@
             if (!container) return;
 
             try {
-                const res = await fetch('/api/majors');
+                const res = await fetch('/api/majors/with-courses');
                 if (!res.ok) throw new Error('加载失败');
 
                 const majors = await res.json();
+            cacheMajorCourses(majors);
                 allMajorList = majors;
                 window.currentMajors = majors;
                 container.innerHTML = '';
@@ -81,13 +82,11 @@
                     container.appendChild(card);
 
                     // 异步加载并填充该专业的课程到卡片内
-                    (async function populateCourses(majorId) {
+                    (function populateCourses(majorId) {
                         const listEl = document.getElementById('major-courses-' + majorId);
                         if (!listEl) return;
                         try {
-                            const res = await fetch(`/api/major/${majorId}/courses`);
-                            if (!res.ok) throw new Error('课程加载失败');
-                            const courses = await res.json();
+                            const courses = (window.majorCoursesCache || {})[String(majorId)] || [];
 
                             if (!courses || courses.length === 0) {
                                 listEl.innerHTML = '<div class="text-center text-gray-500 py-4">暂无课程</div>';
@@ -145,10 +144,11 @@
             if (selects.length === 0) return;
 
             try {
-                const res = await fetch('/api/majors');
+                const res = await fetch('/api/majors/with-courses');
                 if (!res.ok) throw new Error('加载专业失败');
 
                 const majors = await res.json();
+            cacheMajorCourses(majors);
 
                 // 填充每个下拉，并以 majorName 显示（回退到 id）
                 selects.forEach(select => {
@@ -852,3 +852,9 @@
             });
         }
 
+function cacheMajorCourses(majors) {
+    window.majorCoursesCache = {};
+    (majors || []).forEach(m => {
+        window.majorCoursesCache[String(m.majorId)] = m.courses || [];
+    });
+}
