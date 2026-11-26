@@ -20,6 +20,7 @@
 | 数据库 | MySQL 8，HikariCP 连接池 |
 | 构建 | Maven Wrapper（`./mvnw`），无需本机安装 Maven |
 | 前端 | 原生 HTML/JS + Tailwind CSS，随应用打包托管 |
+| 图表 | Chart.js 4.4.0（MIT，文件内置于 `static/js`） |
 
 ## 快速开始
 
@@ -132,6 +133,10 @@ src/main/resources
 - **班级是配置维度**：班级名称来自 `application.yml`，不在数据库中
 - **N+1 查询**：一次专业页刷新会对每个专业各发一条查询
 - **部署形态**：单机单实例，未做缓存与连接池调优
+
+## 第三方依赖
+
+图表使用 [Chart.js](https://www.chartjs.org/) 4.4.0（MIT License），文件为官方发行包 `dist/chart.umd.js` 原样内置，未作修改。各第三方组件的版权与许可文本见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
 
 ## 许可
 
