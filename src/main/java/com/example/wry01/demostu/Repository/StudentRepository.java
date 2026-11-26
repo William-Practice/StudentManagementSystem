@@ -34,21 +34,24 @@ public class StudentRepository {
 
         String sql = """
         SELECT
-            stuId,
-            stuName,
-            gender,
-            age,
-            majorId,
-            `class`,
-            enrollment_year,
-            education_system,
-            email,
-            phone,
-            birthDate,
-            ethnicity,
-            schoolId,
-            stuScore
-        FROM student_info
+            s.stuId,
+            s.stuName,
+            s.gender,
+            s.age,
+            s.majorId,
+            s.`class`,
+            s.enrollment_year,
+            s.education_system,
+            s.email,
+            s.phone,
+            s.birthDate,
+            s.ethnicity,
+            s.schoolId,
+            (SELECT SUM(sc.score * c.credit) / NULLIF(SUM(c.credit), 0)
+             FROM score sc
+             JOIN course c ON c.courseId = sc.courseId
+             WHERE sc.stuId = s.stuId) AS score
+        FROM student_info s
     """;
 
         logger.info("查询所有学生");
@@ -65,22 +68,25 @@ public class StudentRepository {
 
         String sql = """
         SELECT
-            stuId,
-            stuName,
-            gender,
-            age,
-            majorId,
-            `class`,
-            enrollment_year,
-            education_system,
-            email,
-            phone,
-            birthDate,
-            ethnicity,
-            schoolId,
-            stuScore
-        FROM student_info
-        WHERE stuId = ?
+            s.stuId,
+            s.stuName,
+            s.gender,
+            s.age,
+            s.majorId,
+            s.`class`,
+            s.enrollment_year,
+            s.education_system,
+            s.email,
+            s.phone,
+            s.birthDate,
+            s.ethnicity,
+            s.schoolId,
+            (SELECT SUM(sc.score * c.credit) / NULLIF(SUM(c.credit), 0)
+             FROM score sc
+             JOIN course c ON c.courseId = sc.courseId
+             WHERE sc.stuId = s.stuId) AS score
+        FROM student_info s
+        WHERE s.stuId = ?
     """;
 
         logger.info("查询学生 | studentId={}", studentId);
@@ -102,8 +108,8 @@ public class StudentRepository {
             INSERT INTO student_info
             (stuId, stuName, gender, age, majorId, class,
              enrollment_year, education_system, email, phone,
-             birthDate, ethnicity, schoolId, stuScore)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             birthDate, ethnicity, schoolId)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """;
 
         logger.info("新增学生 | {}", student.getStudentId());
@@ -123,8 +129,7 @@ public class StudentRepository {
                     student.getPhone(),
                     student.getBirthDate(),
                     student.getEthnicity(),
-                    student.getSchoolId(),
-                    student.getScore()
+                    student.getSchoolId()
             );
 
             return rows == 1;
@@ -145,7 +150,7 @@ public class StudentRepository {
             UPDATE student_info SET
                 stuName = ?, gender = ?, age = ?, majorId = ?, class = ?,
                 enrollment_year = ?, education_system = ?, email = ?, phone = ?,
-                birthDate = ?, ethnicity = ?, schoolId = ?, stuScore = ?
+                birthDate = ?, ethnicity = ?, schoolId = ?
             WHERE stuId = ?
         """;
 
@@ -165,7 +170,6 @@ public class StudentRepository {
                 student.getBirthDate(),
                 student.getEthnicity(),
                 student.getSchoolId(),
-                student.getScore(),
                 student.getStudentId()
         );
 
@@ -210,7 +214,7 @@ public class StudentRepository {
                             rs.getDate("birthDate"),
                             rs.getString("ethnicity"),
                             rs.getString("schoolId"),
-                            rs.getDouble("stuScore")
+                            getNullableDouble(rs, "score")
                     );
                 }
             };
@@ -252,12 +256,20 @@ public class StudentRepository {
                 s.age,
                 m.majorName   AS major,
                 s.class   AS className,
-                s.stuScore
+                (SELECT SUM(sc.score * c.credit) / NULLIF(SUM(c.credit), 0)
+                 FROM score sc
+                 JOIN course c ON c.courseId = sc.courseId
+                 WHERE sc.stuId = s.stuId) AS score
             FROM student_info s
             LEFT JOIN major m ON s.majorId = m.majorId
         """;
 
         return jdbcTemplate.query(sql, new BeanPropertyRowMapper<>(StudentVO.class));
+    }
+
+    private static Double getNullableDouble(ResultSet rs, String column) throws SQLException {
+        Object value = rs.getObject(column);
+        return value == null ? null : ((Number) value).doubleValue();
     }
 
 }

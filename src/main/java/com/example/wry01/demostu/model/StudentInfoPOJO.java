@@ -16,7 +16,8 @@ public class StudentInfoPOJO {
     private Date birthDate;
     private String ethnicity;
     private String schoolId;
-    private Double score; // 新增 score 字段
+    // Derived from score * course.credit; student_info no longer stores a copy.
+    private Double score;
 
     // 构造函数
     public StudentInfoPOJO() {

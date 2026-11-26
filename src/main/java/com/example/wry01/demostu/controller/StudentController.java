@@ -182,9 +182,6 @@ public class StudentController {
         if (student.getClassName() != null)
             existing.setClassName(student.getClassName());
 
-        if (student.getScore() != null)
-            existing.setScore(student.getScore());
-
         // ③ 执行 update
         boolean success = studentRepository.update(existing);
         logger.info("修改学生结果 | studentId={} success={}", studentId, success);

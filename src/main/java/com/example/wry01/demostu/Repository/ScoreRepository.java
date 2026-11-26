@@ -63,21 +63,24 @@ public class ScoreRepository {
     public List<StudentInfoPOJO> getStudentsWithSchool() {
 
         String sql = """
-            SELECT stuId,
-                   stuName,
-                   gender,
-                   age,
-                   majorId,
-                   class,
-                   enrollment_year,
-                   education_system,
-                   email,
-                   phone,
-                   birthDate,
-                   ethnicity,
-                   schoolId,
-                   stuScore
-            FROM student_info;
+            SELECT s.stuId,
+                   s.stuName,
+                   s.gender,
+                   s.age,
+                   s.majorId,
+                   s.`class`,
+                   s.enrollment_year,
+                   s.education_system,
+                   s.email,
+                   s.phone,
+                   s.birthDate,
+                   s.ethnicity,
+                   s.schoolId,
+                   (SELECT SUM(sc.score * c.credit) / NULLIF(SUM(c.credit), 0)
+                    FROM score sc
+                    JOIN course c ON c.courseId = sc.courseId
+                    WHERE sc.stuId = s.stuId) AS score
+            FROM student_info s;
         """;
 
         try {
@@ -134,7 +137,7 @@ public class ScoreRepository {
                             rs.getDate("birthDate"),
                             rs.getString("ethnicity"),
                             rs.getString("schoolId"),
-                            rs.getDouble("stuScore")
+                            getDouble(rs, "score")
                     );
                 }
             };
@@ -148,16 +151,23 @@ public class ScoreRepository {
         String sql = """
             SELECT st.stuId,
                    st.stuName,
-                   st.stuScore,
+                   totals.score AS score,
                    c.courseId,
                    c.courseName,
                    c.credit,
-                   s.score,
+                   s.score AS courseScore,
                    s.grade
             FROM student_info st
+            LEFT JOIN (
+                SELECT sc.stuId,
+                       SUM(sc.score * c.credit) / NULLIF(SUM(c.credit), 0) AS score
+                FROM score sc
+                JOIN course c ON c.courseId = sc.courseId
+                GROUP BY sc.stuId
+            ) totals ON totals.stuId = st.stuId
             LEFT JOIN score s ON s.stuId = st.stuId
             LEFT JOIN course c ON c.courseId = s.courseId
-            ORDER BY st.stuScore DESC, st.stuId, c.courseId
+            ORDER BY totals.score DESC, st.stuId, c.courseId
         """;
 
         logger.info("查询学生及其成绩");
@@ -169,7 +179,7 @@ public class ScoreRepository {
                 StudentGradeVO student = students.get(studentId);
                 if (student == null) {
                     student = new StudentGradeVO(studentId, rs.getString("stuName"),
-                            getDouble(rs, "stuScore"));
+                            getDouble(rs, "score"));
                     students.put(studentId, student);
                 }
 
@@ -179,7 +189,7 @@ public class ScoreRepository {
                             courseId,
                             getString(rs, "courseName"),
                             getDouble(rs, "credit"),
-                            getDouble(rs, "score"),
+                            getDouble(rs, "courseScore"),
                             getString(rs, "grade")));
                 }
             });
