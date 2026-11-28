@@ -1,0 +1,33 @@
+{
+  "url": "http://127.0.0.1:18083",
+  "scenario": "single",
+  "concurrency": 20,
+  "target_duration_seconds": 10.0,
+  "elapsed_seconds": 10.079787,
+  "requests": 45464,
+  "successful_requests": 45464,
+  "errors": 0,
+  "error_rate": 0.0,
+  "qps": 4510.413,
+  "latency_ms": {
+    "p50": 4.21,
+    "p90": 6.388,
+    "p99": 8.704,
+    "max": 13.22,
+    "mean": 4.39
+  },
+  "status_counts": {
+    "200": 45464
+  },
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
+    "pid": 46271
+  },
+  "server_process": {
+    "pid": 44768,
+    "cpu_percent_of_process": 228.874,
+    "peak_rss_mb": 242.531
+  },
+  "error_samples": []
+}

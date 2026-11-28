@@ -46,9 +46,19 @@ build/
 ### Mac OS ###
 .DS_Store
 
-# 本地压测产物
-bench/
+# 压测默认临时目录不入库；脚本、报告和已核验的发布证据需要入库
+bench/*
+!bench/sweep.sh
+!bench/http_bench.py
+!bench/REPORT.md
+!bench/baseline-20261125/
+!bench/baseline-20261125/**
+!bench/raw-20261128-instrumented/
+!bench/raw-20261128-instrumented/**
 
 # 内部协作指令，不对外
 AGENTS.md
 CLAUDE.md
+__pycache__/
+*.pyc
+bench/raw*/app.log
