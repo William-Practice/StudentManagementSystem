@@ -34,11 +34,15 @@ mysql -uroot -p < db/schema.sql
 mysql -uroot -p wry < db/demo-data.sql
 ```
 
-**2. 通过环境变量提供数据库口令**（不要把口令写进仓库）
+**2. 通过环境变量提供数据库口令**（不要把口令写进仓库或命令历史）
 
 ```bash
-export DB_PASSWORD=your_password
+read -rsp 'MySQL root password: ' DB_PASSWORD
+echo
+export DB_PASSWORD
 ```
+
+`DB_PASSWORD` 必须存在于实际启动 Java 的进程环境中。上面的命令和启动命令应在同一个终端执行；如果通过 IntelliJ IDEA 启动，请在 `Run > Edit Configurations > Environment variables` 中设置 `DB_PASSWORD`，然后完整停止并重新启动应用。
 
 **3. 启动**
 
@@ -60,10 +64,32 @@ java -jar target/demoStu-0.0.1-SNAPSHOT.jar
 **5.（可选）一键自检**
 
 ```bash
-DB_PASSWORD=your_password bash scripts/smoke.sh
+bash scripts/smoke.sh
 ```
 
-脚本依次执行：建库 → 行数断言 → 构建 → 启动 → 五个接口回归 → 成绩完整性检查 → 清理进程，任一步失败即报出具体项。用于在没有人工看页面的情况下判断仓库是否仍处于可运行状态。
+脚本复用第 2 步导出的 `DB_PASSWORD`，依次执行：建库 → 行数断言 → 构建 → 启动 → 五个接口回归 → 成绩完整性检查 → 清理进程，任一步失败即报出具体项。用于在没有人工看页面的情况下判断仓库是否仍处于可运行状态。
+
+### 数据库连接故障排查
+
+如果日志包含以下信息：
+
+```text
+Access denied for user 'root'@'localhost' (using password: NO)
+```
+
+其中 `using password: NO` 表示应用启动时没有取得 `DB_PASSWORD`，并不表示 Repository 或 SQL 查询出错。先确认 MySQL 口令有效：
+
+```bash
+mysql -uroot -p -e 'SELECT 1'
+```
+
+再检查当前终端是否设置了环境变量（该命令不会打印口令）：
+
+```bash
+test -n "${DB_PASSWORD:-}" && echo 'DB_PASSWORD is set' || echo 'DB_PASSWORD is missing'
+```
+
+若显示 `DB_PASSWORD is missing`，按快速开始第 2 步重新设置，并从同一终端启动应用。若日志显示 `using password: YES` 但仍然 `Access denied`，则变量已经传入，但用户名或口令不正确，应重新验证 MySQL 账号，而不是把口令直接写入 `application.yml`。
 
 ## 目录结构
 
@@ -135,16 +161,21 @@ src/main/resources
 
 ## 性能
 
-测量条件：20 并发、每场景 10 秒、`java -jar`（`-Xms512m -Xmx512m`，完整 JIT）、启用 `bench` profile（日志级别 `warn`、连接池 20/20）、预热 20 次且**确认连接池已长满 20 条后再开始计时**。被测端点：`/api/major/1/courses`。
+测量条件：本机回环 HTTP，`wrk` 2 线程，并发数 1/2/4/8/16/32/64，每档 10 秒、重复 3 轮；应用固定到 CPU 2–5，压测端固定到 CPU 0–1；JVM 使用 `-Xms512m -Xmx512m -XX:+AlwaysPreTouch`，启用 `bench` profile（日志级别 `warn`、Hikari 20/20）。被测端点为 `/api/major/1/courses`。
 
-| 指标 | 值 |
-| --- | --- |
-| QPS | 2.96 万 – 3.53 万 |
-| 平均延迟 | 0.57 ms |
-| P99 | 2.4 ms |
-| 错误率 | 0% |
+| 并发 | 三轮平均 QPS | 平均 P50 | 平均 P99 | 非 2xx/3xx |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 4,386 | 0.20 ms | 0.55 ms | 0 |
+| 2 | 10,348 | 0.18 ms | 0.37 ms | 0 |
+| 4 | 18,323 | 0.20 ms | 0.46 ms | 0 |
+| 8 | 23,052 | 0.33 ms | 0.81 ms | 0 |
+| 16 | 26,146 | 0.58 ms | 1.54 ms | 0 |
+| 32 | 25,836 | 0.98 ms | 10.55 ms | 0 |
+| 64 | 24,376 | 2.28 ms | 23.04 ms | 0 |
 
-同一版本连续两轮 QPS 波动达 19.5%，远大于任何版本间的差异，因此本仓库**不做版本间性能比对**，上述数字仅作为当前实现的量级参考。瓶颈位于应用层序列化，而非数据库访问（单表 52 行、查询亚毫秒级、连接池已满）。
+本轮在并发 16 附近出现拐点；继续提高并发后，吞吐不再增长且 P99 上升。这只能说明当前本机、数据量和 JVM 参数下的局部饱和点，不能外推为生产容量。应用绑定核在并发 1 与 64 时的三轮平均频率分别为 3.62 GHz 和 3.68 GHz，未观察到后段平均频率下降；但内核 thermal throttle 计数在整轮测试中增加，因此不宣称完全排除了热影响。
+
+预热后 Hikari 为 `active=0 / total=20 / max=20`，说明 20 条连接已经创建但并未被请求占用。并发 64 时以 10 Hz 采样 300 次，active 平均 11.75、范围 4–20，其中 22 次（7.33%）触及上限。连接池并非持续满载，但数据库访问或连接池压力也不能排除；原先“瓶颈位于应用层序列化”的结论证据不足，现不再保留。完整协议与原始输出见 [`bench/REPORT.md`](bench/REPORT.md)。
 
 专业列表页原先在渲染时对每个专业各请求一次课程明细，9 个专业即 9 条 SQL；改为 `/api/majors/with-courses` 后合并为 2 条（专业统计 + 课程分组），前端只发 1 个请求。这是查询次数的结构改进，未做量化收益宣称——原实现单次请求均在毫秒以内，本就不构成瓶颈。
 
