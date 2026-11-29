@@ -235,5 +235,4 @@ INSERT INTO `student_info`
 ('2023014','学生14','10361',22,'male',3,'class5',NULL,NULL,NULL,NULL,'2021','4'),
 ('2023015','学生15','10361',22,'male',5,'class2',NULL,NULL,NULL,NULL,'2020','5');
 INSERT INTO `score` VALUES ('2023002','0002',99,'A');
--- 
 

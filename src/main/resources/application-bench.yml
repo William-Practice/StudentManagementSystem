@@ -20,4 +20,3 @@ spring:
     hikari:
       minimum-idle: 20
       maximum-pool-size: 40
-#
