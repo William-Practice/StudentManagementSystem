@@ -134,7 +134,7 @@ PY
 }
 
 echo "conc,round,qps,p50_ms,p99_ms,max_ms,non2xx" > "$OUT/summary.csv"
-taskset -c "$LOAD_CPUS" wrk -t2 -c16 -d3s "$URL" > /dev/null      # 预热 JIT + 连接池
+taskset -c "$LOAD_CPUS" wrk -t2 -c16 -d8s "$URL" > /dev/null      # 预热 JIT + 连接池
 sleep 2
 POOL=$(curl -sf --noproxy '*' "$POOL_URL" | jq -er '.measurements[] | select(.statistic == "VALUE") | .value') \
   || { echo "无法读取 Hikari active metric，停止压测" >&2; exit 1; }
