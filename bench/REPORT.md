@@ -79,3 +79,24 @@ An earlier pool-40 pilot started directly at concurrency 16. Its first round was
 | 64 | 24,376 | 24,646 | +1.10% | 23.04 | 21.80 | -5.35% |
 
 All pool-40 requests returned 2xx/3xx responses. At concurrency 64, 300 Hikari active-connection samples had a mean of 27.34 and a range of 1-38; none reached the configured maximum of 40. Increasing the pool limit coincided with a large P99 reduction at concurrency 32, while throughput remained effectively unchanged. At concurrency 64, however, the P99 reduction was small and the pool never reached 40, so the old 20-connection limit was not the sole cause of the remaining tail latency. Thermal-throttle counters also increased during this run, so these local A/B results should not be generalized beyond the recorded protocol.
+
+## Detailed metric collection
+
+For a future sweep, set `COLLECT_METRICS=1` when invoking [`sweep.sh`](sweep.sh). Each round then writes `metrics_c<concurrency>_r<round>.csv` and its `.summary.json` beside the wrk output. [`collect_metrics.py`](collect_metrics.py) samples process CPU/RSS/thread count, selected-CPU busy percentage, load average, application CPU frequency, cumulative core/package thermal-throttle counters, and Hikari active/idle/pending/total/max/min gauges. `METRIC_TIMERS=1` additionally records Hikari acquire/creation/usage/timeout timer measurements. The default interval is 250 ms and can be changed with `METRIC_INTERVAL`; the collector disables proxy use for localhost Actuator requests.
+
+## Pool 20 vs 40 diagnostic rerun (2026-11-29)
+
+Both groups used the full 1/2/4/8/16/32/64 sequence, three 10-second rounds per level, the same CPU affinity and JVM flags, and 250 ms detailed metric sampling. The only configuration difference was Hikari `maximum-pool-size`; `minimum-idle` remained 20. Each group contains 21 successful wrk rounds and 840 metric samples, with no non-2xx/3xx responses and no Actuator collection failures. Raw evidence and exact hashes are under [`raw-20261129-pool20-diagnostic/`](raw-20261129-pool20-diagnostic/) and [`raw-20261129-pool40-diagnostic/`](raw-20261129-pool40-diagnostic/). [`analyze_diagnostics.py`](analyze_diagnostics.py) reproduces the aggregation below.
+
+| Concurrency | Pool | Mean QPS | Mean P99 ms | Pending mean / max / nonzero | Active mean / max | Acquire mean / max ms | Usage mean / max ms | App CPU | Bound CPUs busy |
+| ---: | :--- | ---: | ---: | :--- | :--- | :--- | :--- | ---: | ---: |
+| 16 | 20 | 25,139 | 1.66 | 0.00 / 0 / 0.0% | 9.33 / 13 | 0.0003 / 2.70 | 0.0074 / 6.00 | 388.5% | 98.0% |
+| 16 | 40 | 25,093 | 1.80 | 0.00 / 0 / 0.0% | 7.99 / 13 | 0.0003 / 3.69 | 0.0086 / 10.00 | 389.5% | 98.0% |
+| 32 | 20 | 24,729 | 11.05 | 0.00 / 0 / 0.0% | 12.56 / 19 | 0.0064 / 11.20 | 0.1150 / 21.00 | 397.0% | 99.6% |
+| 32 | 40 | 25,615 | 3.18 | 0.00 / 0 / 0.0% | 16.67 / 22 | 0.0003 / 4.02 | 0.1214 / 13.00 | 397.1% | 99.4% |
+| 64 | 20 | 23,720 | 22.54 | 0.79 / 9 / 46.7% | 10.58 / 20 | 0.0654 / 32.28 | 0.1245 / 24.00 | 398.4% | 99.7% |
+| 64 | 40 | 25,165 | 20.98 | 0.00 / 0 / 0.0% | 26.37 / 38 | 0.0032 / 7.94 | 0.5744 / 36.00 | 398.2% | 99.6% |
+
+At concurrency 16, changing the pool limit had no useful effect: QPS changed by -0.18% and P99 increased by 0.14 ms. At concurrency 32, pool 40 raised QPS by 3.58% and reduced P99 by 71.21%. The 250 ms pending gauge did not catch the short pool-20 queue, but the Hikari acquire timer recorded an 11.20 ms maximum; with pool 40, the acquire mean fell from 0.0064 ms to 0.0003 ms and the maximum fell to 4.02 ms.
+
+At concurrency 64, pool 40 raised QPS by 6.09% but reduced P99 by only 6.95%. It removed observable connection waiting: pending fell from a 0.79 mean, 9 maximum, and 46.7% nonzero samples to zero, while the acquire maximum fell from 32.28 ms to 7.94 ms. However, Hikari usage time, which measures how long a connection is held rather than pure SQL execution time, increased from a 0.1245 ms mean to 0.5744 ms as active connections increased from a 10.58 mean to 26.37. The application still consumed about 398% CPU and the four bound logical CPUs remained about 99.6% busy. The evidence therefore supports two simultaneous effects: pool 20 caused connection-wait spikes, while at pool 40 and concurrency 64 the remaining tail latency is dominated elsewhere, with CPU saturation and increased connection-held time both present. Exact SQL execution time still requires database-side statement instrumentation.

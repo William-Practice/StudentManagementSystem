@@ -50,11 +50,17 @@ build/
 bench/*
 !bench/sweep.sh
 !bench/http_bench.py
+!bench/collect_metrics.py
+!bench/analyze_diagnostics.py
 !bench/REPORT.md
 !bench/baseline-20261125/
 !bench/baseline-20261125/**
 !bench/raw-20261128-instrumented/
 !bench/raw-20261128-instrumented/**
+!bench/raw-20261129-pool20-diagnostic/
+!bench/raw-20261129-pool20-diagnostic/**
+!bench/raw-20261129-pool40-diagnostic/
+!bench/raw-20261129-pool40-diagnostic/**
 
 # 内部协作指令，不对外
 AGENTS.md

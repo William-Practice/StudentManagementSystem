@@ -8,7 +8,7 @@
 # 两点说明：
 # 1. 日志压到 warn，是为了排除 com.example.wry01.demostu 每个请求写十几行同步日志的 I/O 开销。
 #    这些日志本身是 INFO 级别，压测时若保留，测到的是日志吞吐而不是数据库访问。
-# 2. 连接池固定 20/20，与压测并发数一致，避免连接池在采样窗口内按需扩容造成 P99 抖动。
+# 2. 连接池预热 20 条、上限 40 条：保留稳定的预热基线，同时允许高并发阶段突破原有 20 条上限。
 #    日常运行不要启用本 profile：20 条常驻连接对小流量场景是浪费。
 
 logging:
@@ -19,5 +19,5 @@ spring:
   datasource:
     hikari:
       minimum-idle: 20
-      maximum-pool-size: 20
+      maximum-pool-size: 40
 #

@@ -12,12 +12,20 @@ APP_CPUS=${APP_CPUS:-2-5}      # 应用独占的核
 LOAD_CPUS=${LOAD_CPUS:-0-1}    # 压测工具独占的核
 POOL_LEVEL=${POOL_LEVEL:-64}   # 仅在饱和档高频采样连接池实际占用
 OUT=${OUT:-bench/raw}
+COLLECT_METRICS=${COLLECT_METRICS:-0} # 1: 采集完整 Hikari/CPU/thermal 时间序列
+METRIC_INTERVAL=${METRIC_INTERVAL:-0.25}
+METRIC_TIMERS=${METRIC_TIMERS:-0}
+ACTUATOR_URL=${ACTUATOR_URL:-http://127.0.0.1:8080}
 mkdir -p "$OUT"
 
 command -v wrk >/dev/null || { echo "先装 wrk：sudo apt install -y wrk"; exit 1; }
 command -v jq >/dev/null || { echo "缺 jq：sudo apt install -y jq"; exit 1; }
 [ -f "$JAR" ] || { echo "缺 jar：./mvnw -q package -DskipTests"; exit 1; }
 [ -n "${DB_PASSWORD:-}" ] || { echo "缺 DB_PASSWORD"; exit 1; }
+case "$COLLECT_METRICS" in
+  0|1) ;;
+  *) echo "COLLECT_METRICS 只能是 0 或 1" >&2; exit 1 ;;
+esac
 
 expand_cpu_list() {
   awk -v list="$1" 'BEGIN {
@@ -160,19 +168,43 @@ for c in $LEVELS; do
       sample_pool "$DUR" "$POOL_URL" "$OUT/hikari_c${c}_r${r}.csv" &
       POOL_SAMP=$!
     fi
+    METRICS_SAMP=
+    if [ "$COLLECT_METRICS" -eq 1 ]; then
+      METRIC_OUT="$OUT/metrics_c${c}_r${r}.csv"
+      METRIC_ARGS=(
+        --pid "$APP"
+        --actuator-url "$ACTUATOR_URL"
+        --duration "$DUR"
+        --interval "$METRIC_INTERVAL"
+        --app-cpus "$APP_CPUS"
+        --output "$METRIC_OUT"
+      )
+      if [ "$METRIC_TIMERS" -eq 1 ]; then
+        METRIC_ARGS+=(--include-timers)
+      fi
+      python3 bench/collect_metrics.py "${METRIC_ARGS[@]}" \
+        > "${METRIC_OUT%.csv}.log" 2>&1 &
+      METRICS_SAMP=$!
+    fi
     WRK_OUT="$OUT/wrk_c${c}_r${r}.txt"
     if ! taskset -c "$LOAD_CPUS" wrk -t"$threads" -c"$c" -d"${DUR}s" --latency "$URL" \
       > "$WRK_OUT" 2>&1; then
       kill "$SAMP" 2>/dev/null || true
       [ -z "$POOL_SAMP" ] || kill "$POOL_SAMP" 2>/dev/null || true
+      [ -z "$METRICS_SAMP" ] || kill "$METRICS_SAMP" 2>/dev/null || true
       wait "$SAMP" 2>/dev/null || true
       [ -z "$POOL_SAMP" ] || wait "$POOL_SAMP" 2>/dev/null || true
+      [ -z "$METRICS_SAMP" ] || wait "$METRICS_SAMP" 2>/dev/null || true
       echo "wrk 失败：并发=$c，轮次=$r，查看 $WRK_OUT" >&2
       exit 1
     fi
     wait $SAMP
     if [ -n "$POOL_SAMP" ] && ! wait "$POOL_SAMP"; then
       echo "Hikari active 采样失败：并发=$c，轮次=$r" >&2
+      exit 1
+    fi
+    if [ -n "$METRICS_SAMP" ] && ! wait "$METRICS_SAMP"; then
+      echo "完整指标采样失败：并发=$c，轮次=$r，查看 ${METRIC_OUT%.csv}.log" >&2
       exit 1
     fi
     if ! metrics=$(parse_wrk "$WRK_OUT"); then
