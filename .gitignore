@@ -57,10 +57,6 @@ bench/*
 !bench/baseline-20261125/**
 !bench/raw-20261128-instrumented/
 !bench/raw-20261128-instrumented/**
-!bench/raw-20261129-pool20-diagnostic/
-!bench/raw-20261129-pool20-diagnostic/**
-!bench/raw-20261129-pool40-diagnostic/
-!bench/raw-20261129-pool40-diagnostic/**
 
 # 内部协作指令，不对外
 AGENTS.md
