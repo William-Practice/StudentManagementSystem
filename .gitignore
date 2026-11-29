@@ -64,3 +64,5 @@ CLAUDE.md
 __pycache__/
 *.pyc
 bench/raw*/app.log
+!bench/digest-snap.sh
+!bench/digest-diff.sh

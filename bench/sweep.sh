@@ -2,6 +2,7 @@
 # 阶梯并发扫描 + 资源采样
 set -euo pipefail
 cd "$(dirname "$0")/.."
+source bench/digest-snap.sh
 
 JAR=${JAR:-target/demoStu-0.0.1-SNAPSHOT.jar}
 URL=${URL:-http://127.0.0.1:8080/api/major/1/courses}
@@ -186,6 +187,7 @@ for c in $LEVELS; do
         > "${METRIC_OUT%.csv}.log" 2>&1 &
       METRICS_SAMP=$!
     fi
+    snap "${TAG_POOL:-p40}-c${c}-r${r}-before"
     WRK_OUT="$OUT/wrk_c${c}_r${r}.txt"
     if ! taskset -c "$LOAD_CPUS" wrk -t"$threads" -c"$c" -d"${DUR}s" --latency "$URL" \
       > "$WRK_OUT" 2>&1; then
@@ -207,6 +209,7 @@ for c in $LEVELS; do
       echo "完整指标采样失败：并发=$c，轮次=$r，查看 ${METRIC_OUT%.csv}.log" >&2
       exit 1
     fi
+    snap "${TAG_POOL:-p40}-c${c}-r${r}-after"
     if ! metrics=$(parse_wrk "$WRK_OUT"); then
       echo "无法解析 wrk 输出：并发=$c，轮次=$r，查看 $WRK_OUT" >&2
       exit 1
