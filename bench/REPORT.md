@@ -39,7 +39,7 @@ This run measures the current version only. It locates a local saturation point 
 - Load generator: `wrk`, 2 threads, concurrency 1/2/4/8/16/32/64, 10 seconds per level, 3 rounds per level.
 - CPU isolation: application on logical CPUs 2-5; `wrk` on logical CPUs 0-1.
 - JVM: `-Xms512m -Xmx512m -XX:+AlwaysPreTouch`; Spring `bench` profile; Hikari minimum/maximum pool size 20/20.
-- Warm-up: 3 seconds at concurrency 16, followed by a 2-second pause.
+- Warm-up: 3 seconds at concurrency 16, followed by a 2-second pause. This is the protocol as run on this date; runs from 2026-11-29 use 8 seconds, and the first-round shortfall described below persists at either length.
 - Frequency: mean `scaling_cur_freq` of application CPUs 2-5, sampled once per second.
 - Pool use: `hikaricp.connections.active`, sampled at 10 Hz during all three concurrency-64 rounds. Hikari total and maximum were also read after warm-up.
 - Runner: [sweep.sh](sweep.sh). Raw outputs are under [`raw-20261128-instrumented/`](raw-20261128-instrumented/).
@@ -62,9 +62,9 @@ Throughput peaks around concurrency 16 in this run. At concurrency 32 and 64, th
 
 **CPU frequency and thermal throttling.** Across three rounds, the application CPU frequency averaged 3.62 GHz at concurrency 1 and 3.68 GHz at concurrency 64. The later level did not show the proposed greater-than-10% frequency drop. However, kernel thermal-throttle counters increased during the complete sweep. Because the counters were captured at sweep start and end rather than per level, this run does not establish which level triggered them. The concurrency-64 result therefore remains a local observation, not a hard capacity limit.
 
-**Connection-pool use.** After warm-up, Hikari reported `active=0`, `total=20`, and `max=20`; total connections must not be interpreted as active use. The three concurrency-64 rounds produced 300 active-connection samples: mean 11.75, range 4-20, with 22 samples (7.33%) at the pool limit. The pool was not continuously saturated, but database or pool pressure cannot be ruled out. These measurements do not support the earlier claim that serialization, rather than database access, was the bottleneck.
+**Connection-pool use.** After warm-up, Hikari reported `active=0`, `total=20`, and `max=20`; total connections must not be interpreted as active use. The three concurrency-64 rounds produced 300 active-connection samples: mean 11.75, range 4-20, with 22 samples (7.33%) at the pool limit. The pool was not continuously saturated, but database or pool pressure could not be ruled out at the time of this run. These samples do not identify the limiting component on their own, and the gauge has since proved unsuitable for quantitative use (see the active-connection caveat in the last section). The server-side measurement of 2026-11-29 later ruled database pressure out.
 
-The defensible conclusion is limited to the measured knee: under this protocol, concurrency 16 had the highest mean throughput, and additional concurrency increased tail latency without increasing throughput. Isolating the limiting component requires at least Hikari pending-connection samples and database query-time measurements.
+The defensible conclusion is limited to the measured knee: under this protocol, concurrency 16 had the highest mean throughput, and additional concurrency increased tail latency without increasing throughput. Isolating the limiting component required at least Hikari pending-connection samples and database query-time measurements; both were collected on 2026-11-29 and are reported in the last section.
 
 ## Hikari Pool-Size A/B Follow-up (2026-11-28)
 
@@ -99,4 +99,35 @@ Both groups used the full 1/2/4/8/16/32/64 sequence, three 10-second rounds per 
 
 At concurrency 16, changing the pool limit had no useful effect: QPS changed by -0.18% and P99 increased by 0.14 ms. At concurrency 32, pool 40 raised QPS by 3.58% and reduced P99 by 71.21%. The 250 ms pending gauge did not catch the short pool-20 queue, but the Hikari acquire timer recorded an 11.20 ms maximum; with pool 40, the acquire mean fell from 0.0064 ms to 0.0003 ms and the maximum fell to 4.02 ms.
 
-At concurrency 64, pool 40 raised QPS by 6.09% but reduced P99 by only 6.95%. It removed observable connection waiting: pending fell from a 0.79 mean, 9 maximum, and 46.7% nonzero samples to zero, while the acquire maximum fell from 32.28 ms to 7.94 ms. However, Hikari usage time, which measures how long a connection is held rather than pure SQL execution time, increased from a 0.1245 ms mean to 0.5744 ms as active connections increased from a 10.58 mean to 26.37. The application still consumed about 398% CPU and the four bound logical CPUs remained about 99.6% busy. The evidence therefore supports two simultaneous effects: pool 20 caused connection-wait spikes, while at pool 40 and concurrency 64 the remaining tail latency is dominated elsewhere, with CPU saturation and increased connection-held time both present. Exact SQL execution time still requires database-side statement instrumentation.
+At concurrency 64, pool 40 raised QPS by 6.09% but reduced P99 by only 6.95%. It removed observable connection waiting: pending fell from a 0.79 mean, 9 maximum, and 46.7% nonzero samples to zero, while the acquire maximum fell from 32.28 ms to 7.94 ms. However, Hikari usage time, which measures how long a connection is held rather than pure SQL execution time, increased from a 0.1245 ms mean to 0.5744 ms as active connections increased from a 10.58 mean to 26.37. The application still consumed about 398% CPU and the four bound logical CPUs remained about 99.6% busy. The evidence therefore supports two simultaneous effects: pool 20 caused connection-wait spikes, while at pool 40 and concurrency 64 the remaining tail latency is dominated elsewhere, with CPU saturation and increased connection-held time both present. Exact SQL execution time is now measured directly and stays at about 0.094 ms in both pools (see the last section).
+
+## Server-side SQL time in the same windows (2026-11-29)
+
+The diagnostic rerun above left one question open: whether the increase in Hikari `usage` time at concurrency 64 reflects a slower database or threads that hold connections while descheduled. [`digest-snap.sh`](digest-snap.sh) and [`digest-diff.sh`](digest-diff.sh) close it by diffing `performance_schema.events_statements_summary_by_digest` around every wrk round, so SQL execution time and connection-held time are read from the same window.
+
+- Target statement: the one behind `GET /api/major/1/courses` (`SELECT courseId, majorId, ...`, digest `d1019e7f...`). Statement counts match request counts within 1%, so one request maps to one statement.
+- `db_avg = ΔSUM_TIMER_WAIT / ΔCOUNT_STAR`, in milliseconds. Snapshots are paired by tag, `*-before-*` against `*-after-*`. `SUM_CPU_TIME` is always 0 on this MySQL build and is not used; `lock` and `rows_ex` are reported as stability checks.
+- Timer columns require `METRIC_TIMERS=1`. The default leaves only the six gauges, which cannot express a mean hold time.
+
+Across 26 windows (concurrency 32 and 64, pool 20 and 40, with and without timer sampling): `db_avg` 0.088–0.103 ms with a mean of about 0.095, `lock` 0.6–0.7 µs, and `rows_ex` 22 in every window. The distribution is flat, with no trend against concurrency or pool size.
+
+| Pool | QPS | usage mean | acquire mean | db_avg | gap = usage − db_avg | gap share |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 40 | 23,027 | 0.627 | 0.0059 | 0.0940 | 0.533 | 85% |
+| 40 | 24,689 | 0.586 | 0.0041 | 0.0940 | 0.492 | 84% |
+| 20 | 23,589 | 0.129 | 0.0629 | 0.0941 | 0.035 | 27% |
+| 20 | 23,356 | 0.131 | 0.0569 | 0.0967 | 0.034 | 26% |
+
+All values in milliseconds, concurrency 64, warm rounds only; the first round of each group is discarded.
+
+Two readings follow. First, the `usage` means bracket the earlier diagnostic figures (0.1245 and 0.5744 ms) to within 3%, so the 4.6× increase is reproduced by a second independent batch rather than resting on one measurement. Second, the increase is not SQL: `db_avg` stays flat at 0.094 ms in both pools, while the non-SQL share of connection-held time rises from 26% to 85% and the absolute gap grows about 15×, from 0.035 ms to 0.53 ms.
+
+Reframing the concurrency-64 result: a larger pool does not make the database faster. It lengthens the interval during which a thread holds a connection but is not executing a statement, and it removes observable connection waiting, with `acquire` falling from roughly 60 µs to 5 µs. On this CPU-bound host the two effects cancel: QPS stays in the 23–25k band and P99 stays at 20–23 ms in both pools. Database access accounts for about 3.5% of the roughly 2.7 ms request latency at concurrency 64; the remainder is application-side work, which this instrumentation bounds but does not further decompose.
+
+One caveat affects the earlier active-connection figures. Sampled `hikari_active` values run two to three times higher than a hold-based estimate (`usage × QPS`) of average in-flight connections, so the gauge is not a quantitative source. Its recorded means of 10.58 and 26.37 remain usable as trend indicators only; the conclusion that the pool-40 case never reached its cap still holds.
+
+Reproduction:
+
+    COLLECT_METRICS=1 METRIC_TIMERS=1 LEVELS=64 ROUNDS=3 DUR=10 TAG_POOL=p40timer OUT=bench/raw-p40timer bash bench/sweep.sh
+    COLLECT_METRICS=1 METRIC_TIMERS=1 SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=20 LEVELS=64 ROUNDS=3 DUR=10 TAG_POOL=p20timer OUT=bench/raw-p20timer bash bench/sweep.sh
+    bash bench/digest-diff.sh
