@@ -7,6 +7,7 @@ import com.example.wry01.demostu.model.CoursePOJO;
 import com.example.wry01.demostu.vo.MajorVO;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -85,7 +86,15 @@ public class MajorController {
                     .body(Map.of("message", "专业代码不能为空"));
         }
 
-        boolean success = majorRepository.insert(major);
+        final boolean success;
+        try {
+            success = majorRepository.insert(major);
+        } catch (DuplicateKeyException e) {
+            // majorCode has a database unique constraint.  A conflicting write is
+            // a client conflict, not an unhandled server failure.
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "专业代码已存在"));
+        }
 
         if (success) {
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -98,7 +107,7 @@ public class MajorController {
 
     @DeleteMapping("/major/{id}")
     public ResponseEntity<?> deleteMajor(@PathVariable String id) {
-        System.out.println("删除专业 ID = " + id); // 🔥调试用
+        System.out.println("删除专业 ID = " + id); 
 
         boolean success = majorRepository.deleteById(id);
 
@@ -116,13 +125,22 @@ public class MajorController {
             @RequestBody MajorPOJO major
     ) {
         major.setMajorId(id);
-        boolean ok = majorRepository.update(major);
+
+        final boolean ok;
+        try {
+            ok = majorRepository.update(major);
+        } catch (DuplicateKeyException e) {
+            // Changing majorCode to a value that already exists violates the same
+            // unique constraint as insert; report it as a client conflict.
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "专业代码已存在"));
+        }
+
         if (ok) {
             return ResponseEntity.ok(Map.of("message", "专业修改成功"));
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("message", "专业不存在"));
         }
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("message", "专业不存在"));
     }
 
     // ============== 课程相关接口 ==============
@@ -177,4 +195,3 @@ public class MajorController {
     }
 
 }
-
