@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>学生管理系统 · 静态演示</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --line:#e5e7eb; --text:#1f2328;
+    --muted:#6b7280; --accent:#2563eb; --accent-soft:#eff6ff;
+    --ok:#059669; --warn:#d97706; --bad:#dc2626;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;}
+  a{color:var(--accent)}
+  header{padding:28px 24px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1040px;margin:0 auto}
+  h1{margin:0 0 6px;font-size:22px;font-weight:650;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:14px}
+  .badge{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;
+    background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:600;vertical-align:2px}
+  .notice{max-width:1040px;margin:16px auto 0;padding:12px 16px;border:1px solid #fde68a;
+    background:#fffbeb;border-radius:10px;color:#78350f;font-size:13.5px}
+  .notice b{font-weight:650}
+  nav{max-width:1040px;margin:20px auto 0;display:flex;gap:6px;padding:0 24px}
+  .tab{padding:7px 14px;border-radius:8px;border:1px solid transparent;background:none;
+    color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+  .tab:hover{background:#eceef2}
+  .tab.on{background:var(--card);border-color:var(--line);color:var(--text);font-weight:600}
+  main{max-width:1040px;margin:0 auto;padding:18px 24px 56px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .stat .n{font-size:22px;font-weight:650;letter-spacing:-.02em}
+  .stat .l{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .card + .card{margin-top:14px}
+  .card h2{margin:0;padding:14px 16px;font-size:15px;font-weight:650;border-bottom:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 16px;text-align:left;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:12.5px;background:#fafbfc}
+  tr:last-child td{border-bottom:none}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .majors{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .major{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .major .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .major .name{font-weight:650}
+  .major code{color:var(--muted);font-size:12.5px}
+  .major .meta{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .major ul{margin:10px 0 0;padding:0;list-style:none;font-size:13px}
+  .major li{display:flex;gap:8px;justify-content:space-between;padding:4px 0;border-top:1px dashed var(--line)}
+  .major li span:last-child{color:var(--muted);white-space:nowrap}
+  .row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+  select{padding:6px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--card)}
+  .bars{padding:6px 16px 16px}
+  .bar{display:grid;grid-template-columns:1fr 120px 42px;gap:12px;align-items:center;padding:5px 0;font-size:13px}
+  .track{height:8px;background:#eceef2;border-radius:999px;overflow:hidden}
+  .fill{height:100%;border-radius:999px;background:var(--accent)}
+  .fill.warn{background:var(--warn)}
+  .fill.bad{background:var(--bad)}
+  .grade{font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+  .empty{padding:32px 16px;text-align:center;color:var(--muted);font-size:14px}
+  .na{color:#b6bcc6}
+  .note{margin:0 0 12px;padding:10px 14px;background:#f1f5f9;border-radius:8px;
+    color:#475569;font-size:13px}
+  .note code{background:#e2e8f0;padding:1px 5px;border-radius:4px}
+  .err{padding:16px;border-left:3px solid var(--bad);background:#fef2f2;color:#7f1d1d;
+    font-size:13.5px;margin:0 0 14px;border-radius:8px}
+  .err code{background:#fee2e2;padding:1px 5px;border-radius:4px;font-size:12.5px}
+  footer{max-width:1040px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:12.5px}
+  footer code{background:#eceef2;padding:1px 5px;border-radius:4px}
+  @media (max-width:760px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .majors{grid-template-columns:1fr}
+    .bar{grid-template-columns:1fr 80px 40px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>学生管理系统<span class="badge">静态演示</span></h1>
+    <div class="sub">Spring Boot 3.2 · Java 17 · MySQL 8 · JdbcTemplate　—　修复遗产项目后的工程化版本</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="notice">
+    <b>这是离线演示页。</b>数据来自仓库内 <code>docs/data/*.json</code>，由本地实例的接口响应直接导出，已脱敏。
+    新增、修改、删除、分页等写操作依赖后端，无法在静态页上使用。完整验证方式：
+    <code>bash scripts/smoke.sh</code>（21 项端到端断言）。
+  </div>
+</div>
+
+<nav>
+  <button class="tab on" data-view="students">学生</button>
+  <button class="tab" data-view="majors">专业与课程</button>
+  <button class="tab" data-view="grades">成绩</button>
+</nav>
+
+<main>
+  <div class="stats" id="stats"></div>
+  <div id="loaderr"></div>
+
+  <section id="view-students">
+    <div class="card">
+      <h2>学生名单</h2>
+      <div id="students-body"></div>
+    </div>
+  </section>
+
+  <section id="view-majors" hidden>
+    <p class="note">本节只列出挂靠专业的课程。公共必修课与任选课的 <code>majorId</code> 为空，
+      不归属任何专业，故不在此展示；全库课程总数与构成见仓库 <code>README.md</code>。</p>
+    <div class="majors" id="majors-body"></div>
+  </section>
+
+  <section id="view-grades" hidden>
+    <div class="card">
+      <h2>成绩单</h2>
+      <div class="row">
+        <label for="stu-sel">选择学生</label>
+        <select id="stu-sel"></select>
+        <span class="sub" id="grade-summary"></span>
+      </div>
+      <div id="grades-body"></div>
+    </div>
+    <div class="card">
+      <h2>逐门成绩</h2>
+      <div class="bars" id="grade-bars"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>静态演示页，无后端。接口定义与运行方式见仓库根目录 <code>README.md</code>；
+  基准测量口径见 <code>bench/REPORT.md</code>。</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- 通用工具 ----------
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  };
+  var pick = function (o, keys, dflt) {
+    for (var i = 0; i < keys.length; i++) {
+      if (o && o[keys[i]] != null && o[keys[i]] !== "") return o[keys[i]];
+    }
+    return dflt;
+  };
+  var arr = function (v) {
+    if (Array.isArray(v)) return v;
+    if (v && Array.isArray(v.data)) return v.data;
+    if (v && Array.isArray(v.list)) return v.list;
+    if (v && Array.isArray(v.records)) return v.records;
+    return [];
+  };
+  var num = function (v) {
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  };
+  var fmt1 = function (v) {
+    var n = num(v);
+    return n == null ? "—" : (Math.round(n * 10) / 10).toFixed(1);
+  };
+
+  // ---------- 数据加载 ----------
+  var DATA = { students: [], majors: [], grades: [] };
+
+  function loadOne(file) {
+    return fetch("data/" + file, { cache: "no-cache" })
+      .then(function (r) {
+        if (!r.ok) throw new Error(file + " HTTP " + r.status);
+        return r.json();
+      })
+      .catch(function (e) { console.warn("[demo]", e.message); return null; });
+  }
+
+  function normalizeStudents(raw) {
+    return arr(raw).map(function (s) {
+      return {
+        id: pick(s, ["studentId", "stuId", "id", "studentNo", "stuNo"], ""),
+        name: pick(s, ["name", "studentName", "stuName", "stu_name"], ""),
+        age: num(pick(s, ["age"], null)),
+        gender: pick(s, ["gender", "sex"], ""),
+        major: pick(s, ["major", "majorName"], ""),
+        className: pick(s, ["className", "class", "clazz"], ""),
+        score: num(pick(s, ["score", "avgScore"], null))
+      };
+    }).filter(function (s) { return s.id !== "" || s.name !== ""; });
+  }
+
+  function normalizeMajors(raw) {
+    return arr(raw).map(function (m) {
+      var courses = arr(m.courses).map(function (c) {
+        return {
+          name: pick(c, ["courseName", "name"], ""),
+          credit: num(pick(c, ["credits", "credit"], null)),
+          semester: num(pick(c, ["semester"], null)),
+          nature: pick(c, ["courseNature", "nature"], "")
+        };
+      });
+      return {
+        id: pick(m, ["majorId", "id"], ""),
+        name: pick(m, ["majorName", "name"], ""),
+        code: pick(m, ["majorCode", "code"], ""),
+        courseCount: num(pick(m, ["courseCount"], null)),
+        totalCredit: num(pick(m, ["totalCredit"], null)),
+        courses: courses
+      };
+    }).filter(function (m) { return m.name !== ""; });
+  }
+
+  function normalizeGrades(raw) {
+    return arr(raw).map(function (g) {
+      var courses = arr(g.courses).map(function (c) {
+        return {
+          name: pick(c, ["courseName", "name"], ""),
+          credit: num(pick(c, ["credits", "credit"], null)),
+          score: num(pick(c, ["score"], null))
+        };
+      }).filter(function (c) { return c.name !== ""; });
+      return {
+        id: pick(g, ["studentId", "stuId", "id"], ""),
+        name: pick(g, ["name", "studentName", "stuName", "stu_name"], ""),
+        score: num(pick(g, ["score", "avgScore"], null)),
+        courses: courses
+      };
+    });
+  }
+
+  // ---------- 渲染：概览 ----------
+  function renderStats() {
+    var courseTotal = DATA.majors.reduce(function (a, m) {
+      return a + (m.courseCount != null ? m.courseCount : m.courses.length);
+    }, 0);
+    var scoreTotal = DATA.grades.reduce(function (a, g) { return a + g.courses.length; }, 0);
+    var items = [
+      { n: DATA.students.length || "—", l: "学生" },
+      { n: DATA.majors.length || "—", l: "专业" },
+      { n: courseTotal || "—", l: "专业课程" },
+      { n: scoreTotal || "—", l: "成绩记录" }
+    ];
+    $("stats").innerHTML = items.map(function (i) {
+      return '<div class="stat"><div class="n">' + esc(i.n) + '</div><div class="l">' + esc(i.l) + "</div></div>";
+    }).join("");
+  }
+
+  // ---------- 渲染：学生 ----------
+  function renderStudents() {
+    var box = $("students-body");
+    if (!DATA.students.length) {
+      box.innerHTML = '<div class="empty">没有学生数据。请先运行 <code>docs/export-data.sh</code> 生成 data/*.json。</div>';
+      return;
+    }
+
+    var hasMajor = DATA.students.some(function (s) { return s.major !== ""; });
+    var hasClass = DATA.students.some(function (s) { return s.className !== ""; });
+    var hasScore = DATA.students.some(function (s) { return s.score != null; });
+
+    var head = "<tr><th>学号</th><th>姓名</th>";
+    if (hasMajor) head += "<th>专业</th>";
+    if (hasClass) head += "<th>班级</th>";
+    if (hasScore) head += '<th class="num">平均分</th>';
+    head += "</tr>";
+
+    var rows = DATA.students.map(function (s) {
+      var tds = "<td>" + esc(s.id) + "</td><td>" + esc(s.name) + "</td>";
+      if (hasMajor) tds += "<td>" + esc(s.major) + "</td>";
+      if (hasClass) tds += "<td>" + (s.className ? esc(s.className) : '<span class="na">—</span>') + "</td>";
+      if (hasScore) tds += '<td class="num">' + esc(fmt1(s.score)) + "</td>";
+      return "<tr>" + tds + "</tr>";
+    }).join("");
+
+    box.innerHTML = "<table><thead>" + head + "</thead><tbody>" + rows + "</tbody></table>";
+  }
+
+  // ---------- 渲染：专业 ----------
+  function renderMajors() {
+    var box = $("majors-body");
+    if (!DATA.majors.length) {
+      boardEmpty(box);
+      return;
+    }
+    box.innerHTML = DATA.majors.map(function (m) {
+      var count = m.courseCount != null ? m.courseCount : m.courses.length;
+      var list = m.courses.slice(0, 12).map(function (c) {
+        var tail = [];
+        if (c.credit != null) tail.push(c.credit + " 学分");
+        if (c.semester != null) tail.push("第 " + c.semester + " 学期");
+        return "<li><span>" + esc(c.name) + "</span><span>" + esc(tail.join(" · ")) + "</span></li>";
+      }).join("");
+      if (m.courses.length > 12) {
+        list += '<li><span>其余 ' + (m.courses.length - 12) + " 门</span><span></span></li>";
+      }
+      return '<div class="major">' +
+        '<div class="h"><span class="name">' + esc(m.name) + "</span><code>" + esc(m.code) + "</code></div>" +
+        '<div class="meta">' + esc(count) + " 门课程" +
+        (m.totalCredit != null ? " · 共 " + esc(fmt1(m.totalCredit)) + " 学分" : "") + "</div>" +
+        (list ? "<ul>" + list + "</ul>" : "") +
+        "</div>";
+    }).join("");
+  }
+
+  function boardEmpty(box) {
+    box.innerHTML = '<div class="card"><div class="empty">没有专业数据。请先运行 <code>docs/export-data.sh</code>。</div></div>';
+  }
+
+  // ---------- 渲染：成绩 ----------
+  function renderStudentOptions() {
+    var sel = $("stu-sel");
+    var list = DATA.grades.length ? DATA.grades : DATA.students.map(function (s) {
+      return { id: s.id, name: s.name, courses: [] };
+    });
+    if (!list.length) {
+      sel.innerHTML = '<option value="">无数据</option>';
+      return;
+    }
+    sel.innerHTML = list.map(function (g, i) {
+      var label = (g.name || "学生") + (g.id ? "（" + g.id + "）" : "");
+      return '<option value="' + i + '">' + esc(label) + "</option>";
+    }).join("");
+    sel.onchange = function () { renderGradeDetail(Number(sel.value)); };
+    renderGradeDetail(0);
+  }
+
+  function gradeOf(score) {
+    if (score == null) return { t: "—", cls: "" };
+    if (score >= 90) return { t: "优秀", cls: "" };
+    if (score >= 80) return { t: "良好", cls: "" };
+    if (score >= 70) return { t: "中等", cls: "warn" };
+    if (score >= 60) return { t: "及格", cls: "warn" };
+    return { t: "不及格", cls: "bad" };
+  }
+
+  function renderGradeDetail(idx) {
+    var list = DATA.grades.length ? DATA.grades : [];
+    var g = list[idx];
+    var body = $("grades-body");
+    var bars = $("grade-bars");
+
+    if (!g) {
+      body.innerHTML = '<div class="empty">没有成绩数据。请先运行 <code>docs/export-data.sh</code>。</div>';
+      bars.innerHTML = "";
+      $("grade-summary").textContent = "";
+      return;
+    }
+
+    var credits = g.courses.reduce(function (a, c) { return a + (c.credit || 0); }, 0);
+    var scored = g.courses.filter(function (c) { return c.score != null; });
+    var avg = scored.length
+      ? scored.reduce(function (a, c) { return a + c.score; }, 0) / scored.length
+      : null;
+
+    $("grade-summary").textContent =
+      g.courses.length + " 门课程 · 共 " + fmt1(credits) + " 学分 · 平均 " + fmt1(avg) + " 分";
+
+    if (!g.courses.length) {
+      body.innerHTML = '<div class="empty">该学生暂无成绩记录。</div>';
+      bars.innerHTML = "";
+      return;
+    }
+
+    body.innerHTML =
+      "<table><thead><tr><th>课程</th><th class=\"num\">学分</th><th class=\"num\">成绩</th><th>等级</th></tr></thead><tbody>" +
+      g.courses.map(function (c) {
+        var gr = gradeOf(c.score);
+        return "<tr><td>" + esc(c.name) + "</td><td class=\"num\">" + esc(fmt1(c.credit)) +
+          "</td><td class=\"num\">" + esc(fmt1(c.score)) + "</td><td>" + esc(gr.t) + "</td></tr>";
+      }).join("") + "</tbody></table>";
+
+    bars.innerHTML = g.courses.map(function (c) {
+      var s = c.score == null ? 0 : Math.max(0, Math.min(100, c.score));
+      var gr = gradeOf(c.score);
+      return '<div class="bar">' +
+        "<span>" + esc(c.name) + "</span>" +
+        '<span class="track"><span class="fill ' + gr.cls + '" style="width:' + s + '%"></span></span>' +
+        '<span class="grade">' + esc(fmt1(c.score)) + "</span>" +
+        "</div>";
+    }).join("");
+  }
+
+  // ---------- 切换 ----------
+  function bindTabs() {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+    tabs.forEach(function (t) {
+      t.onclick = function () {
+        tabs.forEach(function (x) { x.classList.toggle("on", x === t); });
+        ["students", "majors", "grades"].forEach(function (v) {
+          $("view-" + v).hidden = v !== t.dataset.view;
+        });
+      };
+    });
+  }
+
+  // ---------- 启动 ----------
+  Promise.all([loadOne("students.json"), loadOne("majors.json"), loadOne("grades.json")])
+    .then(function (res) {
+      DATA.students = normalizeStudents(res[0]);
+      DATA.majors = normalizeMajors(res[1]);
+      DATA.grades = normalizeGrades(res[2]);
+
+      var missing = [];
+      if (!res[0]) missing.push("students.json");
+      if (!res[1]) missing.push("majors.json");
+      if (!res[2]) missing.push("grades.json");
+      if (missing.length) {
+        $("loaderr").innerHTML =
+          '<div class="err">未能加载 ' + esc(missing.join("、")) +
+          "。请先启动本地实例，然后在仓库根目录运行 <code>bash docs/export-data.sh</code> 生成数据。</div>";
+      }
+
+      bindTabs();
+      renderStats();
+      renderStudents();
+      renderMajors();
+      renderStudentOptions();
+    })
+    .catch(function (e) {
+      $("loaderr").innerHTML = '<div class="err">页面初始化失败：' + esc(e.message) + "</div>";
+    });
+})();
+</script>
+</body>
+</html>
