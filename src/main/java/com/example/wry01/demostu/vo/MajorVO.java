@@ -37,11 +37,11 @@ public class MajorVO {
         this.majorCode = majorCode;
     }
 
-    public Integer getTotalCredit() {
+    public Double getTotalCredit() {
         return totalCredit;
     }
 
-    public void setTotalCredit(Integer totalCredit) {
+    public void setTotalCredit(Double totalCredit) {
         this.totalCredit = totalCredit;
     }
 
@@ -55,7 +55,7 @@ public class MajorVO {
 
     private String majorCode;
     private Integer courseCount;
-    private Integer totalCredit;
+    private Double totalCredit;
     private String createTime;
 
     public MajorVO() {} // ⚠️ 必须有无参构造
