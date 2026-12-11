@@ -11,6 +11,7 @@ This is a local before/after measurement for the structural database change. It 
 - Current: working tree, `wry_clean.sql` structural schema, isolated database with the same 41/52/15/1 data counts.
 - Scenarios: `single` GET `/api/student/2023002`; `list` GET `/api/student`; `mixed` 80% detail GET and 20% student PUT.
 - Runner: [http_bench.py](http_bench.py). Each JSON file is the raw stdout-equivalent result for one run.
+- Scope: these numbers come from a Python threaded client against the `/api/student` endpoints. The `wrk` sweeps below use a different client, a different endpoint (`/api/major/1/courses`), and a different CPU-affinity and warm-up protocol, so QPS must not be compared across sections.
 
 ## Results
 
