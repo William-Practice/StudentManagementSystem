@@ -1,1 +1,8 @@
 * text=auto eol=lf
+# GitHub 语言统计口径：只剔除第三方与文档，不人为抬高任何语言占比。
+# 1) 前端图表库是原项目带入的第三方压缩产物，不计入手写代码。
+src/main/resources/static/js/chart.umd.min.js  linguist-vendored
+
+# 2) docs/ 是 GitHub Pages 静态演示页及其导出的 JSON 数据，
+#    属于文档/演示产物，不是后端工程的一部分。
+docs/**  linguist-documentation
