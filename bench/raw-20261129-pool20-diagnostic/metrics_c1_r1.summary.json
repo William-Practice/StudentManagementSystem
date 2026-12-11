@@ -1,0 +1,329 @@
+{
+  "pid": 30562,
+  "actuator_url": "http://127.0.0.1:8080",
+  "duration_seconds": 10.0,
+  "interval_seconds": 0.25,
+  "app_cpus": [
+    2,
+    3,
+    4,
+    5
+  ],
+  "samples": 40,
+  "actuator_metric_failures": 0,
+  "metrics": [
+    "hikaricp.connections.active",
+    "hikaricp.connections.idle",
+    "hikaricp.connections.pending",
+    "hikaricp.connections",
+    "hikaricp.connections.max",
+    "hikaricp.connections.min",
+    "hikaricp.connections.acquire",
+    "hikaricp.connections.creation",
+    "hikaricp.connections.usage",
+    "hikaricp.connections.timeout"
+  ],
+  "python": "3.12.3",
+  "series": {
+    "process_cpu_pct": {
+      "samples": 40,
+      "mean": 143.1028,
+      "min": 0.0,
+      "max": 292.0
+    },
+    "rss_kb": {
+      "samples": 40,
+      "mean": 748792.7,
+      "min": 737436.0,
+      "max": 751876.0
+    },
+    "process_threads": {
+      "samples": 40,
+      "mean": 50.725,
+      "min": 50.0,
+      "max": 52.0
+    },
+    "app_cpus_busy_pct": {
+      "samples": 39,
+      "mean": 38.0646,
+      "min": 14.43,
+      "max": 73.53
+    },
+    "load1": {
+      "samples": 40,
+      "mean": 1.3504,
+      "min": 1.1934,
+      "max": 1.4185
+    },
+    "app_freq_mhz": {
+      "samples": 40,
+      "mean": 3868.9905,
+      "min": 2709.61,
+      "max": 4400.0307
+    },
+    "thermal_core_total": {
+      "samples": 40,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "thermal_package_total": {
+      "samples": 40,
+      "mean": 70.0,
+      "min": 70.0,
+      "max": 70.0
+    },
+    "thermal_core_delta": {
+      "samples": 40,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "thermal_package_delta": {
+      "samples": 40,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "connections_active_value": {
+      "samples": 40,
+      "mean": 0.625,
+      "min": 0.0,
+      "max": 1.0
+    },
+    "connections_active_count": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_active_total_time": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_active_max": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_idle_value": {
+      "samples": 40,
+      "mean": 19.375,
+      "min": 19.0,
+      "max": 20.0
+    },
+    "connections_idle_count": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_idle_total_time": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_idle_max": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_pending_value": {
+      "samples": 40,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "connections_pending_count": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_pending_total_time": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_pending_max": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_total_value": {
+      "samples": 40,
+      "mean": 20.0,
+      "min": 20.0,
+      "max": 20.0
+    },
+    "connections_total_count": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_total_total_time": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_total_max": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_max_value": {
+      "samples": 40,
+      "mean": 20.0,
+      "min": 20.0,
+      "max": 20.0
+    },
+    "connections_max_count": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_max_total_time": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_max_max": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_min_value": {
+      "samples": 40,
+      "mean": 20.0,
+      "min": 20.0,
+      "max": 20.0
+    },
+    "connections_min_count": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_min_total_time": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_min_max": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_acquire_value": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_acquire_count": {
+      "samples": 40,
+      "mean": 26011.225,
+      "min": 10183.0,
+      "max": 47647.0
+    },
+    "connections_acquire_total_time": {
+      "samples": 40,
+      "mean": 0.944,
+      "min": 0.9378,
+      "max": 0.9489
+    },
+    "connections_acquire_max": {
+      "samples": 40,
+      "mean": 0.0457,
+      "min": 0.0457,
+      "max": 0.0457
+    },
+    "connections_creation_value": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_creation_count": {
+      "samples": 40,
+      "mean": 19.0,
+      "min": 19.0,
+      "max": 19.0
+    },
+    "connections_creation_total_time": {
+      "samples": 40,
+      "mean": 0.133,
+      "min": 0.133,
+      "max": 0.133
+    },
+    "connections_creation_max": {
+      "samples": 40,
+      "mean": 0.016,
+      "min": 0.016,
+      "max": 0.016
+    },
+    "connections_usage_value": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_usage_count": {
+      "samples": 40,
+      "mean": 26013.525,
+      "min": 10185.0,
+      "max": 47649.0
+    },
+    "connections_usage_total_time": {
+      "samples": 40,
+      "mean": 26.775,
+      "min": 26.76,
+      "max": 26.784
+    },
+    "connections_usage_max": {
+      "samples": 40,
+      "mean": 0.039,
+      "min": 0.039,
+      "max": 0.039
+    },
+    "connections_timeout_value": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_timeout_count": {
+      "samples": 40,
+      "mean": 0.0,
+      "min": 0.0,
+      "max": 0.0
+    },
+    "connections_timeout_total_time": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    },
+    "connections_timeout_max": {
+      "samples": 0,
+      "mean": null,
+      "min": null,
+      "max": null
+    }
+  }
+}

@@ -1,0 +1,13 @@
+Running 10s test @ http://127.0.0.1:8080/api/major/1/courses
+  2 threads and 32 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency     1.24ms  604.06us  15.16ms   74.87%
+    Req/Sec    13.15k     0.92k   25.52k    98.51%
+  Latency Distribution
+     50%    1.21ms
+     75%    1.55ms
+     90%    1.89ms
+     99%    2.98ms
+  262984 requests in 10.10s, 669.19MB read
+Requests/sec:  26037.79
+Transfer/sec:     66.26MB

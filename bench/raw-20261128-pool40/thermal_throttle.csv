@@ -1,0 +1,9 @@
+phase,cpu,core_throttle_count,package_throttle_count
+start,2,32984,34133
+start,3,32984,34133
+start,4,0,33708
+start,5,0,33708
+end,2,37631,38802
+end,3,37631,38802
+end,4,0,38344
+end,5,0,38344
