@@ -66,3 +66,14 @@ __pycache__/
 bench/raw*/app.log
 !bench/digest-snap.sh
 !bench/digest-diff.sh
+
+# bench raw evidence referenced by REPORT.md
+!bench/raw-20261128-pool40/
+!bench/raw-20261128-pool40/**
+!bench/raw-20261128-pool40-full/
+!bench/raw-20261128-pool40-full/**
+!bench/raw-20261129-pool20-diagnostic/
+!bench/raw-20261129-pool20-diagnostic/**
+!bench/raw-20261129-pool40-diagnostic/
+!bench/raw-20261129-pool40-diagnostic/**
+bench/raw*/app.log
