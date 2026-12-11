@@ -1,8 +1,27 @@
 # Student Management System
 
-基于 Spring Boot 3 的学生信息管理系统，覆盖学校、专业、课程、学生、成绩五类数据的查询与维护。前端为零构建的静态页面 + Tailwind CSS，由应用自身托管，克隆后无需额外的前端工具链。
+修复并工程化一个无法启动的遗留 Spring Boot 学生管理系统。原始代码的 `JAVA_HOME` 指向 JDK 8、schema 缺约束、前端存在逐卡请求；本仓库记录将其修至可运行、可验证、可复现的过程，并保留原始提交以便对照。
 
-> 定位：教学演示与工程实践样本。数据规模为 41 所学校、9 个专业、52 门课程、15 名学生、365 条成绩，不面向生产负载设计。
+- **在线演示**：<https://william-practice.github.io/StudentManagementSystem/> ——静态页，数据为仓库内脱敏样例；新增/修改/删除需本地启动后端
+- **一键自检**：`bash scripts/smoke.sh` ——21 项端到端断言，从建库到接口全链路
+- **基准报告**：[`bench/REPORT.md`](bench/REPORT.md) ——口径、原始数据与聚合脚本均入库；同版本两轮波动 19.5%，因此不据此宣称任何性能变化
+
+## 这个仓库做了什么
+
+| 方面 | 原始状态 | 现在 |
+| --- | --- | --- |
+| 可启动性 | `JAVA_HOME` 指向 JDK 8，启动即失败 | JDK 17 + Spring Boot 3.2.5，约 1 秒启动 |
+| schema | 学校编码 42 条仅 7 条正确；`stuScore` 冗余列；学生删除无限级联 | 教育部五位码 + 16 个 `INTL-00x`；级联改 `RESTRICT`；成绩独立成表并加 0–100 约束 |
+| 数据 | 学生含真实姓名与联系方式 | 全部脱敏（学生01–15），365 条成绩可重放 |
+| 前端请求 | 专业列表逐卡请求，9 条 SQL | 单接口聚合，2 条 SQL |
+| 错误码 | 唯一键冲突返回 500 | 返回 409 与中文提示，附单元测试 |
+| 验证 | 无 | 3 条单元测试 + 21 项 smoke 断言 |
+
+## 这不是什么
+
+- 不是从零开发的原创系统：业务代码与前端来自既有项目，本仓库的重点是修复与工程化
+- 不宣称性能提升，理由见 [`bench/REPORT.md`](bench/REPORT.md)
+- 不是生产可用系统：无鉴权、无审计、单机单库
 
 ## 功能
 
@@ -22,6 +41,8 @@
 | 构建 | Maven Wrapper（`./mvnw`），无需本机安装 Maven |
 | 前端 | 原生 HTML/JS + Tailwind CSS，随应用打包托管 |
 | 图表 | Chart.js 4.4.0（MIT，文件内置于 `static/js`） |
+
+数据规模：41 所学校、9 个专业、52 门课程、15 名学生、365 条成绩，不面向生产负载设计。
 
 ## 快速开始
 
@@ -69,6 +90,14 @@ bash scripts/smoke.sh
 
 脚本复用第 2 步导出的 `DB_PASSWORD`，依次执行：建库 → 行数断言 → 构建 → 启动 → 五个接口回归 → 成绩完整性检查 → 清理进程，任一步失败即报出具体项。用于在没有人工看页面的情况下判断仓库是否仍处于可运行状态。
 
+**6.（可选）单元测试**
+
+```bash
+./mvnw test
+```
+
+3 条，全部不依赖数据库：`MajorControllerTest` 用 `MockMvc` 的 `standaloneSetup` 与匿名子类替换 Repository，覆盖 `POST`/`PUT /api/major` 撞唯一键返回 409；`BenchDataSourceConfigurationTest` 验证压测 profile 的池参数装配。
+
 ### 数据库连接故障排查
 
 如果日志包含以下信息：
@@ -94,7 +123,9 @@ test -n "${DB_PASSWORD:-}" && echo 'DB_PASSWORD is set' || echo 'DB_PASSWORD is 
 ## 目录结构
 
 ```
+bench/                压测脚本、REPORT.md 与原始数据
 db/                   schema.sql、demo-data.sql
+docs/                 静态演示页与 export-data.sh（GitHub Pages 发布目录）
 scripts/              smoke.sh（一键自检）
 src/main/java/com/example/wry01/demostu
 ├── controller        REST 接口
@@ -106,7 +137,11 @@ src/main/resources
 ├── application.yml
 ├── application-bench.yml   压测专用 profile
 └── static/           页面、前端脚本、样式
+src/test/java/com/example/wry01/demostu
+└── controller        单元测试（不依赖数据库）
 ```
+
+`docs/` 下的 `data/*.json` 由 `bash docs/export-data.sh` 从运行中的实例导出，内容已脱敏，用于 GitHub Pages 的离线演示；它不参与应用编译。
 
 ## 接口
 
@@ -130,6 +165,8 @@ src/main/resources
 | DELETE | `/api/course/{id}` | 删除课程 |
 
 > `/api/majors/with-courses` 面向专业列表页：一次返回全部专业及其课程，避免前端对每个专业各发一次请求。原有的 `/api/major/{id}/courses` 保留，用于单个专业的按需加载。
+>
+> `POST` / `PUT /api/major` 在 `majorCode` 冲突时返回 `409` 与 `{"message":"专业代码已存在"}`；`/api/course` 无业务唯一键，不存在同类冲突。
 
 ## 数据模型
 
@@ -163,6 +200,8 @@ src/main/resources
 
 测量条件：本机回环 HTTP，`wrk` 2 线程，并发数 1/2/4/8/16/32/64，每档 10 秒、重复 3 轮；应用固定到 CPU 2–5，压测端固定到 CPU 0–1；JVM 使用 `-Xms512m -Xmx512m -XX:+AlwaysPreTouch`，启用 `bench` profile（日志级别 `warn`、Hikari 20/20）。被测端点为 `/api/major/1/courses`。
 
+> 基准必须用 `java -jar` 启动。`./mvnw spring-boot:run` 默认带 `-XX:TieredStopAtLevel=1`（仅 C1 编译），与本表的测量条件不符。
+
 | 并发 | 三轮平均 QPS | 平均 P50 | 平均 P99 | 非 2xx/3xx |
 | ---: | ---: | ---: | ---: | ---: |
 | 1 | 4,386 | 0.20 ms | 0.55 ms | 0 |
@@ -175,7 +214,9 @@ src/main/resources
 
 本轮在并发 16 附近出现拐点；继续提高并发后，吞吐不再增长且 P99 上升。这只能说明当前本机、数据量和 JVM 参数下的局部饱和点，不能外推为生产容量。应用绑定核在并发 1 与 64 时的三轮平均频率分别为 3.62 GHz 和 3.68 GHz，未观察到后段平均频率下降；但内核 thermal throttle 计数在整轮测试中增加，因此不宣称完全排除了热影响。
 
-预热后 Hikari 为 `active=0 / total=20 / max=20`，说明 20 条连接已经创建但并未被请求占用。并发 64 时以 10 Hz 采样 300 次，active 平均 11.75、范围 4–20，其中 22 次（7.33%）触及上限。连接池并非持续满载，但数据库访问或连接池压力也不能排除；原先“瓶颈位于应用层序列化”的结论证据不足，现不再保留。完整协议与原始输出见 [`bench/REPORT.md`](bench/REPORT.md)。
+预热后 Hikari 为 `active=0 / total=20 / max=20`，说明 20 条连接已经创建但并未被请求占用。并发 64 时以 10 Hz 采样 300 次，active 平均 11.75、范围 4–20，其中 22 次（7.33%）触及上限。连接池并非持续满载，但数据库访问或连接池压力也不能排除；原先"瓶颈位于应用层序列化"的结论证据不足，现不再保留。完整协议与原始输出见 [`bench/REPORT.md`](bench/REPORT.md)。
+
+> 本节与 `bench/REPORT.md` 第一节的口径不同：第一节的版本对比使用 `bench/http_bench.py`，量级约 4.5k QPS；本表使用 `wrk`。负载生成器不同，绝对 QPS 不可跨节比较，只能在同节内比较。
 
 专业列表页原先在渲染时对每个专业各请求一次课程明细，9 个专业即 9 条 SQL；改为 `/api/majors/with-courses` 后合并为 2 条（专业统计 + 课程分组），前端只发 1 个请求。这是查询次数的结构改进，未做量化收益宣称——原实现单次请求均在毫秒以内，本就不构成瓶颈。
 
@@ -189,6 +230,7 @@ src/main/resources
 - **重修不可表达**：`score` 主键为 `(stuId, courseId)`，同一门课重修会覆盖原成绩
 - **班级是配置维度**：班级名称来自 `application.yml`，不在数据库中
 - **部署形态**：单机单实例，未做缓存与连接池调优
+- **无鉴权**：所有接口开放，仅适用于本地演示
 
 ## 第三方依赖
 
