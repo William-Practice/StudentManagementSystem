@@ -77,3 +77,10 @@ bench/raw*/app.log
 !bench/raw-20261129-pool40-diagnostic/
 !bench/raw-20261129-pool40-diagnostic/**
 bench/raw*/app.log
+
+CLAUDE.md
+AGENTS.md
+
+# local agent instructions - never publish
+CLAUDE.md
+AGENTS.md
