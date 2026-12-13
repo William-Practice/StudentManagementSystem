@@ -52,7 +52,7 @@
 
 ```bash
 mysql -uroot -p < db/schema.sql
-mysql -uroot -p wry < db/demo-data.sql
+mysql -uroot -p sms < db/demo-data.sql
 ```
 
 **2. 通过环境变量提供数据库口令**（不要把口令写进仓库或命令历史）

@@ -1,7 +1,7 @@
 -- WL Student Hub 初始化脚本（编码已校正版）
 --     mysql -uroot -p < db/schema.sql
 --
--- 数据来源：2026-11-25 从 Windows 端原始 MySQL 备份（wry 库）导出并整理。
+-- 数据来源：2026-11-25 从 Windows 端原始 MySQL 备份（sms 库）导出并整理。
 -- 相比原始备份改了以下结构问题：
 --   1. 学校编码全部换成教育部《全国普通高等学校名单》里的真实五位码（原备份里 42 条只有 7 条对）。
 --   2. 16 所境外高校改用 INTL-001~INTL-016 编号，不再占用 10055/10056 这两个中国高校码。
@@ -15,11 +15,11 @@
 -- 邮箱/电话/生日/民族全部置空。学校、专业、课程、分数基础数据保留，约束按上面的修订落盘。
 -- 可安全用于公开仓库的初始化数据。
 
-CREATE DATABASE IF NOT EXISTS wry
+CREATE DATABASE IF NOT EXISTS sms
   DEFAULT CHARACTER SET utf8mb4
   COLLATE utf8mb4_0900_ai_ci;
 
-USE wry;
+USE sms;
 
 -- 先关外键，避免 DROP/CREATE 顺序受约束影响
 SET FOREIGN_KEY_CHECKS = 0;

@@ -1,5 +1,5 @@
 -- 课程库完善：补齐英语/体育，并增加课程性质、开课学期
--- 执行前请确认当前数据库为 wry。
+-- 执行前请确认当前数据库为 sms。
 
 ALTER TABLE course
     ADD COLUMN courseNature VARCHAR(20) NULL AFTER courseType,
