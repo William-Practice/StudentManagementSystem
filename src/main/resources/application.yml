@@ -11,7 +11,7 @@ spring:
 
 logging:
   level:
-    com.example.wry01.demostu: debug
+    io.github.williampractice.sms: debug
 
 # 可配置的班级映射（前端将通过 /api/classes 获取此映射）
 app:

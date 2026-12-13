@@ -127,7 +127,7 @@ bench/                压测脚本、REPORT.md 与原始数据
 db/                   schema.sql、demo-data.sql
 docs/                 静态演示页与 export-data.sh（GitHub Pages 发布目录）
 scripts/              smoke.sh（一键自检）
-src/main/java/com/example/wry01/demostu
+src/main/java/io/github/williampractice/sms
 ├── controller        REST 接口
 ├── Repository        JdbcTemplate 数据访问
 ├── model             领域对象
@@ -137,7 +137,7 @@ src/main/resources
 ├── application.yml
 ├── application-bench.yml   压测专用 profile
 └── static/           页面、前端脚本、样式
-src/test/java/com/example/wry01/demostu
+src/test/java/io/github/williampractice/sms
 └── controller        单元测试（不依赖数据库）
 ```
 
