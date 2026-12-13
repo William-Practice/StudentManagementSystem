@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 source bench/digest-snap.sh
 
-JAR=${JAR:-target/demoStu-0.0.1-SNAPSHOT.jar}
+JAR=${JAR:-target/sms-0.0.1-SNAPSHOT.jar}
 URL=${URL:-http://127.0.0.1:8080/api/major/1/courses}
 DUR=${DUR:-10}
 LEVELS=${LEVELS:-1 2 4 8 16 32 64}

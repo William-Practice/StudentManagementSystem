@@ -53,8 +53,7 @@
 **1. 建库并载入演示数据**
 
 ```bash
-mysql -uroot -p < db/schema.sql
-mysql -uroot -p sms < db/demo-data.sql
+cat db/schema.sql db/demo-data.sql | mysql -uroot -p
 ```
 
 **2. 通过环境变量提供数据库口令**（不要把口令写进仓库或命令历史）
@@ -77,7 +76,7 @@ export DB_PASSWORD
 
 ```bash
 ./mvnw -q package -DskipTests
-java -jar target/demoStu-0.0.1-SNAPSHOT.jar
+java -jar target/sms-0.0.1-SNAPSHOT.jar
 ```
 
 **4. 访问** <http://127.0.0.1:8080>
@@ -187,7 +186,7 @@ src/test/java/io/github/williampractice/sms
 
 演示数据的成绩构成：专业课程 125 条（按学生专业挂靠，覆盖该专业全部活跃课程）+ 公共必修 210 条（15 名学生 × 14 门）+ 全校任选 30 条（每生 2 门），合计 365 条。分数由 `CRC32(学号+课程号)` 确定性生成，落在 60.0–100.0，重复导入结果一致（`INSERT IGNORE` + 唯一键保证幂等）。
 
-学生个人的课程数因此分档：专业有 11 门的为 27 门，专业有 5 门的为 21 门，专业有 1 门的为 17 门，专业有 4 门的为 20 门。
+9 个专业分别挂 11、5、4、2、2、1、1、1、1 门课；学生个人课程数为专业课 + 14 门公共必修 + 2 门任选，因此总门数分档为：专业课 11 门的 27 门（1 个专业）、5 门的 21 门（1 个）、4 门的 20 门（1 个）、2 门的 18 门（2 个）、1 门的 17 门（4 个）。
 
 ## Schema 改造
 
@@ -200,7 +199,7 @@ src/test/java/io/github/williampractice/sms
 | `score` 增加 `CHECK (0 ≤ score ≤ 100)`，学生-成绩外键改 `ON DELETE CASCADE` | 成绩是学生的从属数据，没有独立生命周期；分数越界属非法状态，应在写入时拒绝而不是事后清洗 |
 | 全库统一 `utf8mb4_0900_ai_ci` | 原脚本同一张表内混用 `unicode_ci` 与 `0900_ai_ci`，跨列比较可能触发 Illegal mix of collations，且无法走索引 |
 
-另有三处属数据层面修正，不涉及结构：学校编码替换为教育部真实五位码（原备份 42 条中仅 7 条正确）；16 所境外高校改用 `INTL-001`–`INTL-016`，不再占用国内高校编码；学生个人信息脱敏，姓名与学号替换为编号、联系方式与身份类字段置空。
+另有三处属数据层面修正，不涉及结构：学校编码替换为教育部真实五位码（原备份 42 条中仅 7 条正确，去重后现为 41 所）；16 所境外高校改用 `INTL-001`–`INTL-016`，不再占用国内高校编码；学生个人信息脱敏，姓名与学号替换为编号、联系方式与身份类字段置空。
 
 ## 性能
 
@@ -238,6 +237,7 @@ src/test/java/io/github/williampractice/sms
 - **部署形态**：单机单实例，未做缓存与连接池调优
 - **无鉴权**：所有接口开放，仅适用于本地演示
 - **自动回归覆盖范围**：16 个接口中，5 个读接口纳入 smoke（`/api/student`、`/api/grades`、`/api/majors`、`/api/major/1/courses`、`/api/classes`）；9 个写接口与 2 个读接口（`/api/student/{id}`、`/api/majors/with-courses`）需手工验证，未纳入自动回归
+- **成绩录入/修改未实现**：`score` 表只读，无对应写接口；原课程 Servlet 版的 `addGrade`/`updateScore` 前端入口（`addGradeBtn` 已置灰标注“暂未实现”）不可达，未迁移
 
 ## 第三方依赖
 

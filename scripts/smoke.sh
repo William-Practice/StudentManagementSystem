@@ -7,7 +7,7 @@ set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd); cd "$ROOT"
 
 DB=${DB_NAME:-sms}; DBU=${DB_USER:-root}; DBP=${DB_PASSWORD:-}
-JAR=target/demoStu-0.0.1-SNAPSHOT.jar
+JAR=target/sms-0.0.1-SNAPSHOT.jar
 BASE=http://127.0.0.1:8080
 EXP_SCHOOL=41; EXP_MAJOR=9; EXP_COURSE=52; EXP_STUDENT=15; EXP_SCORE=365
 

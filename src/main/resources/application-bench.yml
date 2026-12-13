@@ -2,7 +2,7 @@
 #
 # 用途：仅用于本地基准测试，不用于日常运行与生产环境。
 # 启用方式：
-#   java -jar target/demoStu-0.0.1-SNAPSHOT.jar --spring.profiles.active=bench
+#   java -jar target/sms-0.0.1-SNAPSHOT.jar --spring.profiles.active=bench
 #   ./mvnw spring-boot:run -Dspring-boot.run.profiles=bench
 #
 # 两点说明：

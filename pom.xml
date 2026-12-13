@@ -15,7 +15,7 @@
     </parent>
 
     <groupId>io.github.williampractice</groupId>
-    <artifactId>demoStu</artifactId>
+    <artifactId>sms</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <packaging>jar</packaging>
 
