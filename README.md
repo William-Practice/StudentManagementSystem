@@ -98,7 +98,7 @@ bash scripts/smoke.sh
 ./mvnw test
 ```
 
-3 条，全部不依赖数据库：`MajorControllerTest` 用 `MockMvc` 的 `standaloneSetup` 与匿名子类替换 Repository，覆盖 `POST`/`PUT /api/major` 撞唯一键返回 409；`BenchDataSourceConfigurationTest` 验证压测 profile 的池参数装配。
+3 条，全部不依赖数据库：`MajorControllerTest` 用 `MockMvc` 的 `standaloneSetup` 与匿名子类替换 Repository，覆盖 `POST /api/major`、`PUT /api/major/{id}` 撞唯一键返回 409；`BenchDataSourceConfigurationTest` 验证压测 profile 的池参数装配。
 
 ### 数据库连接故障排查
 
@@ -172,7 +172,7 @@ src/test/java/io/github/williampractice/sms
 
 > `/api/majors/with-courses` 面向专业列表页：一次返回全部专业及其课程，避免前端对每个专业各发一次请求。原有的 `/api/major/{id}/courses` 保留，用于单个专业的按需加载。
 >
-> `POST` / `PUT /api/major` 在 `majorCode` 冲突时返回 `409` 与 `{"message":"专业代码已存在"}`；`/api/course` 无业务唯一键，不存在同类冲突。
+> `POST /api/major` 与 `PUT /api/major/{id}` 在 `majorCode` 冲突时返回 `409` 与 `{"message":"专业代码已存在"}`；`/api/course` 无业务唯一键，不存在同类冲突。
 
 ## 数据模型
 
@@ -191,7 +191,7 @@ src/test/java/io/github/williampractice/sms
 
 ## Schema 改造
 
-建表脚本基于一份历史备份重建，重建时修正了七处结构问题。其中四处是有意为之的设计决定：
+建表脚本基于一份历史备份重建，重建时修正了七处问题，其中四处是结构层面的设计决定：
 
 | 改动 | 理由 |
 | --- | --- |
@@ -230,7 +230,7 @@ src/test/java/io/github/williampractice/sms
 
 以下问题已知且有意保留，属于演示项目刻意不做的范围：
 
-- **分页**：列表按单页返回，数据量下不足以反映分页性能
+- **分页**：列表按单页返回，当前数据量下不足以反映分页性能
 - **公共课归属**：24 门公共课/任选课的 `majorId` 为空，语义为"不归属任何专业"，由外键的 `ON DELETE SET NULL` 保证删除专业时不误删课程；课程列表页不展示它们，成绩页按 `score` 明细展示
 - **专业-课程为单值关联**：未启用 `major_course`，无法表达一门课属于多个专业
 - **重修不可表达**：`score` 主键为 `(stuId, courseId)`，同一门课重修会覆盖原成绩
