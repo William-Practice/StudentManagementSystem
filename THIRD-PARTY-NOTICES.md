@@ -38,3 +38,11 @@ SOFTWARE.
 ## Spring Boot / Spring Framework / HikariCP / MySQL Connector/J
 
 以 Maven 依赖（`pom.xml`）方式引入，未复制源码入仓库，各自沿用其原有许可证（Apache-2.0 / Apache-2.0 / Apache-2.0 / GPL-2.0 with FOSS exception）。
+
+## Font Awesome Free 6.4.0
+
+- 内置文件：`src/main/resources/static/css/font-awesome.css`、`src/main/resources/static/css/webfonts/fa-solid-900.woff2`
+- 来源：<https://fontawesome.com>
+- 许可：Icons 为 CC BY 4.0；Fonts 为 SIL OFL 1.1；Code 为 MIT
+- 版权：Copyright 2023 Fonticons, Inc.
+- 修改：未修改，原样内置
