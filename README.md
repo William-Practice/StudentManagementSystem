@@ -1,10 +1,12 @@
 # Student Management System
 
+![release](https://img.shields.io/github/v/release/William-Practice/StudentManagementSystem)
+
 修复并工程化一个无法启动的遗留 Spring Boot 学生管理系统。原始代码的 `JAVA_HOME` 指向 JDK 8、schema 缺约束、前端存在逐卡请求；本仓库记录将其修至可运行、可验证、可复现的过程，并保留原始提交以便对照。
 
 - **在线演示**：<https://william-practice.github.io/StudentManagementSystem/> ——静态页，数据为仓库内脱敏样例；新增/修改/删除需本地启动后端
 - **一键自检**：`bash scripts/smoke.sh` ——21 项端到端断言，从建库到接口全链路
-- **基准报告**：[`bench/REPORT.md`](bench/REPORT.md) ——口径、原始数据与聚合脚本均入库；同版本两轮波动 19.5%，因此不据此宣称任何性能变化
+- **基准报告**：[`bench/REPORT.md`](bench/REPORT.md) ——口径、原始数据与聚合脚本均入库
 
 ## 这个仓库做了什么
 
@@ -137,8 +139,11 @@ src/main/java/io/github/williampractice/sms
 src/main/resources
 ├── application.yml
 ├── application-bench.yml   压测专用 profile
+├── log4j2.xml              日志配置（压测时降噪）
+├── db/                     course-enhancement.sql（增量建表）
 └── static/           页面、前端脚本、样式
 src/test/java/io/github/williampractice/sms
+├── BenchDataSourceConfigurationTest.java   压测 profile 装配
 └── controller        单元测试（不依赖数据库）
 ```
 
@@ -236,6 +241,10 @@ src/test/java/io/github/williampractice/sms
 ## 第三方依赖
 
 图表使用 [Chart.js](https://www.chartjs.org/) 4.4.0（MIT License），文件为官方发行包 `dist/chart.umd.js` 原样内置，未作修改。各第三方组件的版权与许可文本见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
+
+## 来源说明
+
+业务代码与前端来自一份既有课程项目。本仓库的主要工作是：修复无法启动的环境与依赖问题、重建 schema 与外键约束、数据脱敏、将逐卡请求合并为聚合接口、补 smoke 回归脚本与单元测试、补齐 README 与压测报告。原始提交保留在历史中以便对照。
 
 ## 许可
 
