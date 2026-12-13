@@ -141,12 +141,8 @@ src/main/resources
 ├── application-bench.yml   压测专用 profile
 ├── log4j2.xml              日志配置（压测时降噪）
 ├── db/                     course-enhancement.sql（增量建表）
-├── log4j2.xml              日志配置（压测时降噪）
-├── db/                     course-enhancement.sql（增量建表）
 └── static/           页面、前端脚本、样式
 src/test/java/io/github/williampractice/sms
-├── BenchDataSourceConfigurationTest.java   压测 profile 装配
-├── BenchDataSourceConfigurationTest.java   压测 profile 装配
 ├── BenchDataSourceConfigurationTest.java   压测 profile 装配
 └── controller        单元测试（不依赖数据库）
 ```
@@ -246,6 +242,10 @@ src/test/java/io/github/williampractice/sms
 ## 第三方依赖
 
 图表使用 [Chart.js](https://www.chartjs.org/) 4.4.0（MIT License），图标字体使用 [Font Awesome Free](https://fontawesome.com/) 6.4.0（Icons: CC BY 4.0 / Fonts: SIL OFL 1.1 / Code: MIT），两者均为官方发行包原样内置，未作修改。各第三方组件的版权与许可文本见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
+
+## 来源说明
+
+前端页面来自课程提供的单页 HTML 原型（含课程品牌标识），后端为本人搭建的 Spring Boot 应用骨架。品牌替换见提交 78a771b，原始前端页面见提交 a30c890。
 
 ## 许可
 
