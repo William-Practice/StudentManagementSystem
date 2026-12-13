@@ -1,6 +1,6 @@
 # Student Management System
 
-![release](https://img.shields.io/github/v/release/William-Practice/StudentManagementSystem)
+![release](https://img.shields.io/github/v/release/williamwry/StudentManagementSystem)
 
 修复并工程化一个无法启动的遗留 Spring Boot 学生管理系统。原始代码的 `JAVA_HOME` 指向 JDK 8、schema 缺约束、前端存在逐卡请求；本仓库记录将其修至可运行、可验证、可复现的过程，并保留原始提交以便对照。
 
