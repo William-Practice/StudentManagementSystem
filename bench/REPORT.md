@@ -132,3 +132,10 @@ Reproduction:
     COLLECT_METRICS=1 METRIC_TIMERS=1 LEVELS=64 ROUNDS=3 DUR=10 TAG_POOL=p40timer OUT=bench/raw-p40timer bash bench/sweep.sh
     COLLECT_METRICS=1 METRIC_TIMERS=1 SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=20 LEVELS=64 ROUNDS=3 DUR=10 TAG_POOL=p20timer OUT=bench/raw-p20timer bash bench/sweep.sh
     bash bench/digest-diff.sh
+
+## 2026-12-13 包名重构验收
+
+- 改动范围：`com.example.wry01.demostu` → `io.github.williampractice.sms`，`Repository` → `repository`
+- 涉及文件：18 个 `.java`、3 个资源配置、README 目录树
+- 提交：`6d0d327`
+- 验收：`./scripts/smoke.sh` → **PASS=21 FAIL=0**
