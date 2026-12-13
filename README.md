@@ -128,8 +128,9 @@ db/                   schema.sql、demo-data.sql
 docs/                 静态演示页与 export-data.sh（GitHub Pages 发布目录）
 scripts/              smoke.sh（一键自检）
 src/main/java/io/github/williampractice/sms
+├── DemoStuApplication.java   启动类
 ├── controller        REST 接口
-├── Repository        JdbcTemplate 数据访问
+├── repository        JdbcTemplate 数据访问
 ├── model             领域对象
 ├── vo                视图对象
 └── config            配置类
