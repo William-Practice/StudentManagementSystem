@@ -4,7 +4,7 @@
 
 修复并工程化一个无法启动的遗留 Spring Boot 学生管理系统。原始代码的 `JAVA_HOME` 指向 JDK 8、schema 缺约束、前端存在逐卡请求；本仓库记录将其修至可运行、可验证、可复现的过程，并保留原始提交以便对照。
 
-- **在线演示**：<https://william-practice.github.io/StudentManagementSystem/> ——静态页，数据为仓库内脱敏样例；新增/修改/删除需本地启动后端
+- **在线演示**：<https://williamwry.github.io/StudentManagementSystem/> ——静态页，数据为仓库内脱敏样例；新增/修改/删除需本地启动后端
 - **一键自检**：`bash scripts/smoke.sh` ——21 项端到端断言，从建库到接口全链路
 - **基准报告**：[`bench/REPORT.md`](bench/REPORT.md) ——口径、原始数据与聚合脚本均入库
 
